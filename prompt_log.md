@@ -259,3 +259,34 @@ tôi vừa review 36 test case bạn tạo trong file fr09, bạn cập nhật l
 
 Vẫn để trống cột Kết quả thực tế chờ chạy trên Postman. Đã ghi log Lượt 7 vào prompt_log.md và commit bước Audit cho FR-09.
 ```
+
+
+## Lượt 8
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 18:29:26 (UTC+07:00)
+
+### Prompt
+
+```text
+xong phần sửa rồi thì bạn thêm giúp tôi 10 test case mở rộng vào cuối file fr09 coupon testcases kèm cột giải thích vì sao lúc đầu bạn bỏ sót, các trường hợp tôi muốn thêm gồm mã giảm phần trăm bằng 0, mã giảm phần trăm bằng 50, mã giảm cố định có giá trị lớn hơn tổng tiền đơn hàng, gọi api không có token lẫn không có id người dùng, gửi id người dùng bằng 0 hoặc rỗng để xem có bị bỏ qua kiểm tra lượt dùng không, hai trường hợp idor hai chiều giữa hai người dùng để thử mượn lượt hoặc làm chặn oan người khác, mã hết hạn nhưng tổng tiền đúng bằng ngưỡng tối thiểu, mã có ngày hết hạn sai định dạng chữ cái, và một trường hợp gửi tổng tiền dạng chuỗi hoặc thiếu header content type, nhớ để trống cột kết quả thực tế chờ tôi chạy thật
+```
+
+### Output
+
+```text
+Đã bổ sung 10 test case mở rộng (TC37–TC46) kèm cột Lý do AI bỏ sót vào cuối file testcases/FR09_coupon_testcases.md (nâng tổng số TC chốt của FR-09 lên 46 TC), để trống cột Kết quả thực tế chờ chạy Postman:
+- TC37: Mã giảm phần trăm 0% (ZERO0).
+- TC38: Mã giảm phần trăm 50% (HALF50).
+- TC39: Mã giảm cố định lớn hơn tổng tiền đơn hàng (OVERFIX: fixed 500k trên đơn 200k -> không được âm final_amount).
+- TC40: Thiếu đồng thời header Authorization và user_id (401).
+- TC41: Gửi user_id = 0 lặp 2 lần để kiểm tra có bỏ qua kiểm tra lượt dùng C5 do giá trị falsy không (400).
+- TC42: IDOR chiều 1 — User A đã hết lượt SAVE10 dùng user_id của User B để mượn lượt (400).
+- TC43: IDOR chiều 2 — User A gửi user_id của User B rồi User B thật áp dụng SAVE10 để kiểm tra có bị chặn oan không (B1: 400, B2: 200).
+- TC44: Mã EXPIRED với total_amount đúng bằng ngưỡng tối thiểu 100,000 (400).
+- TC45: Mã có expired_at sai định dạng chữ cái "not-a-date" (400 — kiểm tra bẫy Invalid Date của JS).
+- TC46: Thiếu Content-Type: application/json (gửi text/plain) kèm total_amount dạng chuỗi "500000" (400 JSON, không crash 500 HTML).
+
+Đã đồng bộ Report.md, README.md, ghi log Lượt 8 vào prompt_log.md và commit bước Extend cho FR-09.
+```

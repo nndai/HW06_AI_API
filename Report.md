@@ -68,7 +68,7 @@
   - Giả định mã giảm giá **phân biệt hoa/thường** và số tiền giảm theo phần trăm được **làm tròn xuống (`Math.floor`)** (`TC04`, `TC10`).
   - Chốt đúng một mã HTTP duy nhất: **`404`** (mã không tồn tại `TC16`, sai hoa/thường `TC06`, có khoảng trắng `TC07`, đã xóa `TC18`, SQLi `TC30`); **`401`** (thiếu/sai token `TC27`–`TC28` theo C4); **`400`** (sai `user_id` `TC29`, thiếu `user_id` `TC31`, dùng quá lượt `TC23`/`TC25`).
   - Ghi chú tiền điều kiện cho `TC17` (`is_active = 0` không tạo/tắt được qua API Admin).
-- **Mở rộng (Bước 3 — Extend):** *(Chưa thực hiện)*
+- **Mở rộng (Bước 3 — Extend: +10 TC):** Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) kèm lý do AI bỏ sót: mã `0%` (`TC37`), mã `50%` (`TC38`), mã `fixed > total_amount` (`TC39`), thiếu đồng thời token và `user_id` (`TC40`), `user_id = 0` kiểm tra bypass C5 (`TC41`), IDOR 2 chiều mượn lượt & chặn oan (`TC42`–`TC43`), `EXPIRED` đúng biên ngưỡng `100,000` (`TC44`), `expired_at` sai định dạng chữ cái (`TC45`), và thiếu `Content-Type: application/json` kèm `total_amount` dạng chuỗi (`TC46`). **Tổng số test case chốt cho FR-09: 46 TC.** Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
