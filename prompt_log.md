@@ -423,3 +423,34 @@ xong hết api 2 rồi, giờ chuyển sang api 3 là admin thêm sản phẩm m
 
 Đã ghi log Lượt 12 vào prompt_log.md và commit bước sinh test case cho FR-15.
 ```
+
+
+## Lượt 13
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 21:11:47 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi vừa đọc kỹ lại 36 test case trong file fr15 product testcases, bạn cập nhật lại file giúp tôi và thêm bảng đánh giá human review cho từng test case gồm hợp lệ, không hợp lệ hay chưa đầy đủ kèm lý do, chốt đúng một mã 200 cho các trường hợp tạo thành công và thêm giả định ở đầu file, chốt 400 cho danh mục không tồn tại, chốt 401 cho thiếu token và 403 cho token sai, đổi kỳ vọng các test case xss và sql injection ở tầng api sang 200 lưu nguyên văn vì bảo mật xss kiểm ở tầng hiển thị còn sql dùng truy vấn tham số, ghi nhận link ảnh sai định dạng là khoảng trống yêu cầu chứ không ép lỗi 400, tách các trường hợp đang gộp null với sai kiểu dữ liệu ra riêng, bổ sung kiểm tra kiểu số cho trường giá khi gọi đọc lại sản phẩm, và vẫn để trống cột kết quả thực tế chờ tôi chạy thật
+```
+
+### Output
+
+```text
+Đã cập nhật Bước 2 (Human Review / Audit & Chỉnh sửa) trong testcases/FR15_product_testcases.md và đồng bộ Report.md:
+
+1. Thêm mục Giả định kiểm thử (Assumptions) ở đầu file:
+- Chốt mã 200 OK duy nhất cho tạo sản phẩm thành công; 400 cho danh mục không tồn tại (TC21); 401 cho thiếu token (TC27); 403 cho token sai (TC28) và user thường gọi API Admin (TC29).
+- Đổi kỳ vọng XSS (TC30–TC32) và SQLi (TC33) ở tầng API sang 200 lưu nguyên văn an toàn (SEC-04 kiểm escape ở UI, SEC-05 dùng parameterized query).
+- Ghi nhận TC25 (imageUrl sai định dạng) là khoảng trống yêu cầu (requirement gap), kỳ vọng 200 chứ không ép lỗi 400.
+
+2. Đánh giá Human Review cho 36 TC gốc:
+- VALID: 12 TC | INCOMPLETE: 20 TC | INVALID: 4 TC (TC25, TC30–TC32).
+- Tách riêng 3 TC gộp null và sai kiểu dữ liệu thành TC12a/b (name), TC19a/b (price), TC24a/b (category_id) -> 39 TC sạch sau Audit.
+- Bổ sung assertion kiểm tra typeof price === 'number' khi đọc lại GET /api/products/:id ở TC34.
+
+Vẫn để trống cột Kết quả thực tế chờ chạy Postman. Đã ghi log Lượt 13 vào prompt_log.md và commit bước Audit cho FR-15.
+```

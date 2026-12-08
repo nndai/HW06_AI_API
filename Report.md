@@ -106,8 +106,15 @@
 - Đã sinh **36 test case** (`TC01`–`TC36`) chia thành 9 nhóm: Hợp lệ (5), Biên `name` (7), Biên `price` (7), Danh mục `category_id` (5), `description` & `imageUrl` (2), Bảo mật `SEC-02`/`SEC-03` (3), Bảo mật XSS/SQLi `SEC-04`/`SEC-05` (4), Lưu dữ liệu sau tạo (1), và JSON Schema Validation (2).
 - Chi tiết bảng test case đầy đủ tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
 
-### 4.3. Kiểm duyệt (Bước 2 — Audit) & Mở rộng (Bước 3 — Extend)
-*(Chưa thực hiện)*
+### 4.3. Kiểm duyệt (Bước 2 — Human Review / Audit) & Mở rộng (Bước 3 — Extend)
+- **Kết quả kiểm duyệt 36 test case gốc:** **12 `VALID`**, **20 `INCOMPLETE`**, **4 `INVALID`** (`TC25`, `TC30`–`TC32`).
+- **Các chỉnh sửa & giả định đã chốt:**
+  - Chốt duy nhất mã **`200 OK`** cho các trường hợp tạo thành công (thay vì `200 / 201`), **`400`** cho danh mục không tồn tại (`TC21`), **`401`** cho thiếu token (`TC27`), **`403`** cho token sai (`TC28`) và user thường gọi API Admin (`TC29`).
+  - Đổi kỳ vọng các TC XSS (`TC30`–`TC32`) và SQLi (`TC33`) ở tầng API sang **`200 OK`** lưu nguyên văn an toàn (XSS xử lý escape ở tầng hiển thị UI theo `SEC-04`, SQL dùng parameterized query theo `SEC-05`).
+  - Ghi nhận `imageUrl` sai định dạng (`TC25`) là **khoảng trống yêu cầu (requirement gap)**, không ép trả `400` mà kỳ vọng `200`.
+  - Tách riêng các TC gộp `null` và sai kiểu dữ liệu (`TC12a/b`, `TC19a/b`, `TC24a/b` → **39 TC sạch** sau Audit).
+  - Bổ sung kiểm tra kiểu số (`typeof price === 'number'`) cho trường `price` khi gọi `GET /api/products/:id` ở `TC34`.
+- **Mở rộng (Bước 3 — Extend):** *(Chưa thực hiện)*
 
 ### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
