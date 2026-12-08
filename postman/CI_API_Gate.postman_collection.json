@@ -213,6 +213,42 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "CI-06 (FR-09) - POST /api/apply-coupon SAVE10 percent formula",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('FR-09 SAVE10 (10%) discount_amount = 50000 and final_amount = 450000', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const d = pm.response.json();",
+              "    pm.expect(d.discount_amount).to.eql(50000);",
+              "    pm.expect(d.final_amount).to.eql(450000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"SAVE10\",\n  \"total_amount\": 500000,\n  \"user_id\": {{ciUserId}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/apply-coupon",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "apply-coupon"]
+        }
+      },
+      "response": []
     }
   ]
 }
