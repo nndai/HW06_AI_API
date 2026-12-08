@@ -226,3 +226,36 @@ xong api 1 rồi, giờ qua api 2 là áp dụng mã giảm giá fr09, dựa và
 
 Đã ghi log Lượt 6 vào prompt_log.md và commit toàn bộ các file còn lại trong kho lưu trữ.
 ```
+
+
+## Lượt 7
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 18:26:14 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi vừa review 36 test case bạn tạo trong file fr09, bạn cập nhật lại file giúp tôi và ghi rõ phần đánh giá human review cho từng test case gồm hợp lệ, không hợp lệ hay chưa đầy đủ kèm lý do, chỗ nào đang ghi hai mã lỗi mơ hồ thì chốt lại đúng một mã duy nhất, cụ thể chốt 404 cho mã không tồn tại, mã sai chữ hoa chữ thường, mã có khoảng trắng và sql injection, chốt 401 cho các trường hợp thiếu hoặc sai token theo yêu cầu bảo mật c4, chốt 400 cho sai id người dùng, thiếu id người dùng và dùng quá lượt, thêm phần giả định ở đầu file là mã giảm giá có phân biệt hoa thường và số tiền giảm được làm tròn xuống, chỗ mã bị vô hiệu hóa thì ghi chú là không tạo được qua api admin, và vẫn để trống cột kết quả thực tế để lát tôi chạy trên postman
+```
+
+### Output
+
+```text
+Đã cập nhật Bước 2 (Human Review / Audit & Chỉnh sửa 36 TC gốc) trong testcases/FR09_coupon_testcases.md và đồng bộ Report.md:
+
+1. Thêm mục Giả định thiết kế (Assumptions) ở đầu file:
+- Mã giảm giá phân biệt chữ hoa/thường (case-sensitive) và không tự trim khoảng trắng.
+- Số tiền giảm theo phần trăm được làm tròn xuống (Math.floor): TC04 -> discount 33,333 / final 300,000; TC10 -> discount 30,000 / final 270,001.
+- Ghi chú tiền điều kiện cho TC17: mã is_active = 0 không tạo/tắt được qua API Admin hiện có.
+
+2. Đánh giá Human Review cho 36 TC gốc (TC01–TC36):
+- VALID: 24 TC | INCOMPLETE: 12 TC (TC04, TC06–TC07, TC10, TC16–TC18, TC28–TC31, TC34) | INVALID: 0 TC.
+- Chốt đúng một mã HTTP duy nhất:
+  - 404: TC06 (sai hoa/thường), TC07 (khoảng trắng), TC16 (không tồn tại), TC18 (đã xóa), TC30 (SQLi ở code).
+  - 401: TC27 (thiếu token), TC28 (token sai/giả mạo) theo C4.
+  - 400: TC29 (sai user_id), TC31 (thiếu user_id), TC23 & TC25 (dùng quá lượt), TC34 (chốt input "abc").
+
+Vẫn để trống cột Kết quả thực tế chờ chạy trên Postman. Đã ghi log Lượt 7 vào prompt_log.md và commit bước Audit cho FR-09.
+```

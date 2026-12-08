@@ -63,7 +63,12 @@
 - Chi tiết bảng test case đầy đủ tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.3. Kiểm duyệt (Bước 2 — Audit) & Mở rộng (Bước 3 — Extend)
-*(Chưa thực hiện)*
+- **Kết quả kiểm duyệt 36 test case gốc:** **24 `VALID`**, **12 `INCOMPLETE`** (`TC04`, `TC06`–`TC07`, `TC10`, `TC16`–`TC18`, `TC28`–`TC31`, `TC34`), **0 `INVALID`**.
+- **Các chỉnh sửa & giả định đã chốt:**
+  - Giả định mã giảm giá **phân biệt hoa/thường** và số tiền giảm theo phần trăm được **làm tròn xuống (`Math.floor`)** (`TC04`, `TC10`).
+  - Chốt đúng một mã HTTP duy nhất: **`404`** (mã không tồn tại `TC16`, sai hoa/thường `TC06`, có khoảng trắng `TC07`, đã xóa `TC18`, SQLi `TC30`); **`401`** (thiếu/sai token `TC27`–`TC28` theo C4); **`400`** (sai `user_id` `TC29`, thiếu `user_id` `TC31`, dùng quá lượt `TC23`/`TC25`).
+  - Ghi chú tiền điều kiện cho `TC17` (`is_active = 0` không tạo/tắt được qua API Admin).
+- **Mở rộng (Bước 3 — Extend):** *(Chưa thực hiện)*
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
