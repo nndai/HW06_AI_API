@@ -13,10 +13,11 @@
 ## 2. API 1 — Đăng ký tài khoản (`FR-01` — `POST /api/register`)
 
 ### 2.1. Phân tích đặc tả, phân vùng tương đương & giá trị biên
-*(Chi tiết tại `testcases/FR01_register_testcases.md`)*
+- Đã hoàn tất phân tích EP & BVA cho 3 tham số `name`, `email`, `password` theo `FR-01` và `SEC-01`–`SEC-07`. Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.2. Bộ test case do AI sinh (Bước 1 — Generate)
-*(Cập nhật sau khi sinh test case)*
+- Đã sinh **36 test case** (`TC01`–`TC36`) chia thành 7 nhóm: Hợp lệ (6), Thiếu trường/rỗng/null (7), Sai định dạng email (6), Phân vùng & biên mật khẩu (9), Trùng email (3), Trạng thái sau đăng ký & bảo mật (3), Kiểm tra cấu trúc JSON trả về (2).
+- Chi tiết bảng test case đầy đủ tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.3. Kiểm duyệt bởi con người (Bước 2 — Audit: VALID / INVALID / INCOMPLETE)
 *(Chưa thực hiện)*
