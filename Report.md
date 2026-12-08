@@ -173,7 +173,26 @@
 ---
 
 ## 6. Tích hợp CI/CD
-- Đã cấu hình GitHub Actions tại [.github/workflows/api-tests.yml](./.github/workflows/api-tests.yml) tự khởi chạy backend EShop tại `http://localhost:3000`, chạy Newman (`CI_API_Gate` + 3 bộ full) và lưu báo cáo HTML làm Artifact. Xem chi tiết tại [CICD_Report.md](./CICD_Report.md).
+
+![HW06 API Testing Pipeline](https://github.com/nndai/HW06_AI_API/actions/workflows/api-tests.yml/badge.svg)
+
+- **Workflow:** [.github/workflows/api-tests.yml](./.github/workflows/api-tests.yml) — GitHub Actions tự `checkout` bài làm, clone & khởi động EShop SUT tại `http://localhost:3000`, chạy **CI API Gate** (quyết định Pass/Fail) + 3 bộ full 143 TC, rồi upload toàn bộ báo cáo HTML làm **Artifact** (`if: always()`, giữ 14 ngày).
+- **2 lần chạy mẫu (đã chạy thật bằng `git push`):**
+
+| Mẫu | Commit | Workflow Run | Kết quả |
+| :--- | :--- | :---: | :--- |
+| **All-Passing** | [`1cf19e2`](https://github.com/nndai/HW06_AI_API/commit/1cf19e2) | [Run #4](https://github.com/nndai/HW06_AI_API/actions/runs/48136654563) | ✅ Success — 18/18 assertion pass, artifact 204 KB |
+| **1 Test Case Failing** | [`d61c37e`](https://github.com/nndai/HW06_AI_API/commit/d61c37e) | [Run #3](https://github.com/nndai/HW06_AI_API/actions/runs/48134482891) | ❌ Failure — đúng 1 assertion fail (`SAVE10`: `expected -4500000 to deeply equal 50000` → bug [#6](https://github.com/nndai/HW06_AI_API/issues/6)) |
+
+**Run #4 — All Passing ✅**
+
+![CI/CD Run #4 — Success](screenshots/cicd/run_passing_summary.png)
+
+**Run #3 — 1 test case failing ❌**
+
+![CI/CD Run #3 — Failure](screenshots/cicd/run_failing_full.png)
+
+- Chi tiết cấu hình từng bước, log Newman của run đỏ và danh sách artifact: xem [CICD_Report.md](./CICD_Report.md).
 
 ---
 

@@ -9,6 +9,7 @@
   3. **Pool C — FR-15 (& FR-12):** Admin thêm sản phẩm mới (`POST /api/products`)
 - **Sinh viên thực hiện:** Nguyễn Ngọc Đại — **MSSV:** `23120226`
 - **Kho lưu trữ GitHub:** https://github.com/nndai/HW06_AI_API
+- **CI/CD (GitHub Actions):** ![HW06 API Testing Pipeline](https://github.com/nndai/HW06_AI_API/actions/workflows/api-tests.yml/badge.svg) — [Run #4 All-Passing ✅](https://github.com/nndai/HW06_AI_API/actions/runs/48136654563) · [Run #3 1-Failing ❌](https://github.com/nndai/HW06_AI_API/actions/runs/48134482891)
 
 ---
 
