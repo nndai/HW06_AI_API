@@ -20,10 +20,17 @@
 - Chi tiết bảng test case đầy đủ tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.3. Kiểm duyệt bởi con người (Bước 2 — Audit: VALID / INVALID / INCOMPLETE)
-*(Chưa thực hiện)*
+- Kết quả kiểm duyệt 36 test case gốc: **25 `VALID`**, **10 `INCOMPLETE`** (`TC03, TC11–TC13, TC23, TC29–TC31, TC33, TC36`), **1 `INVALID`** (`TC34`).
+- Các chỉnh sửa chính đã chốt:
+  - Chốt mã **`409 Conflict`** duy nhất cho các trường hợp trùng email (`TC29`–`TC31`).
+  - Chốt mã **`200 OK`** kèm `user.role === "user"` khi truyền thừa `"role": "admin"` (`TC33`).
+  - Tách lỗi sai định dạng email khỏi SQL Injection (`TC34`) và bổ sung SQLi trên trường `name` (`TC38`).
+  - Tách riêng nhóm **Thiếu trường** (`TC07`–`TC10`) với nhóm **Rỗng / Null** (`TC11`–`TC13`).
+  - Ghi chú rõ giả định độ dài `name` (≥ 1 ký tự) và `password` (hỗ trợ ≥ 64 ký tự); giữ nhất quán 3 trường theo `api_specification.md` (không thêm TC thiếu `confirmPassword` trả `400`).
 
-### 2.4. Mở rộng test case (Bước 3 — Extend ≥ 5 TC)
-*(Chưa thực hiện)*
+### 2.4. Mở rộng test case (Bước 3 — Extend: +10 TC)
+- Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) đúng phạm vi `POST /api/register` kèm giải thích lý do AI bỏ sót: kiểm tra lưu mật khẩu không plaintext qua login & profile (`SEC-01`), SQLi ở `name` (`SEC-05`), XSS ở `name` (`SEC-04`), thiếu `Content-Type`, JSON lỗi cú pháp, sai kiểu số, sai kiểu mảng/object, mật khẩu chứa khoảng trắng, đọc lại hồ sơ sau đăng ký (`register → login → users/me`), và race condition gửi 2 request song song cùng email.
+- **Tổng số test case chốt cho FR-01:** **46 test case** (để trống cột Kết quả thực tế chờ chạy trên Postman). Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.5. Thực thi & Kết quả Newman (Bước 4 — Execute)
 *(Chưa thực hiện)*

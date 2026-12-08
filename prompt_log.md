@@ -84,3 +84,45 @@ tạo thêm các file cần thiết như gitignore, Report.md README.md,... cho 
 
 Đã ghi log Lượt 2 vào prompt_log.md và commit bước sinh test case cho FR-01.
 ```
+
+
+## Lượt 3
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 13:27:29 (UTC+07:00)
+
+### Prompt
+
+```text
+dựa trên bản phân tích vừa rồi, hãy cập nhật và chốt lại toàn bộ bảng test case cho api đăng ký tài khoản giúp tôi, trước tiên giữ 36 test case gốc và thêm cột đánh giá hợp lệ, không hợp lệ hoặc chưa đầy đủ kèm lý do, sửa các lỗi đã chỉ ra gồm chốt đúng một mã 409 cho trùng email, chốt 200 với vai trò user cho trường hợp gửi kèm quyền admin, tách lỗi sai định dạng email ra khỏi sql injection, tách riêng nhóm thiếu trường với nhóm rỗng hoặc null, và ghi chú rõ giả định độ dài tên với mật khẩu, sau đó chỉ thêm khoảng 10 test case mở rộng đắt giá nhất đúng phạm vi api đăng ký gồm kiểm tra mật khẩu bị lưu chữ thường qua đăng nhập và xem hồ sơ, sql injection ở tên, xss ở tên, thiếu content type, json lỗi cú pháp, sai kiểu dữ liệu số hoặc mảng, mật khẩu chứa khoảng trắng, đọc lại dữ liệu sau đăng ký và gửi 2 request song song cùng email kèm lý do ai bỏ sót, lưu ý bỏ trường hợp thiếu xác nhận mật khẩu trả 400 để không mâu thuẫn với các test case hợp lệ 3 trường, không đưa quên mật khẩu hay đặt lại mật khẩu vào đây vì khác api, và để trống cột kết quả thực tế chờ tôi chạy thật trên postman
+```
+
+### Output
+
+```text
+Đã hoàn tất Bước 2 (Audit & Chỉnh sửa 36 TC gốc) và Bước 3 (Extend +10 TC mở rộng) cho API 1 — FR-01 (POST /api/register), cập nhật vào testcases/FR01_register_testcases.md, Report.md và README.md:
+
+1. Kết quả kiểm duyệt 36 test case gốc (TC01–TC36):
+- VALID: 25 TC; INCOMPLETE: 10 TC (TC03, TC11–TC13, TC23, TC29–TC31, TC33, TC36); INVALID: 1 TC (TC34).
+- Các chỉnh sửa đã chốt:
+  - Chốt mã 409 Conflict cho toàn bộ nhóm trùng email (TC29–TC31).
+  - Chốt 200 OK với user.role === "user" khi gửi thừa "role": "admin" (TC33).
+  - Tách lỗi sai định dạng email khỏi SQL Injection trên email (TC34) bằng payload không khoảng trắng và bổ sung SQLi trên trường name (TC38).
+  - Tách riêng nhóm Thiếu trường (TC07–TC10) với nhóm Rỗng / Null (TC11–TC13).
+  - Ghi chú rõ giả định độ dài name (>= 1 ký tự), password (hỗ trợ >= 64 ký tự), giữ phạm vi 3 trường (không thêm TC thiếu confirmPassword trả 400) và không đưa FR-03 vào bộ test.
+
+2. Đã thêm 10 test case mở rộng (TC37–TC46) kèm lý do AI bỏ sót:
+- TC37: Kiểm tra mật khẩu không bị lưu plaintext qua đăng nhập (phân biệt hoa/thường) & xem hồ sơ GET /api/users/me (SEC-01).
+- TC38: SQL Injection ở trường name (SEC-05).
+- TC39: Stored XSS ở trường name (SEC-04).
+- TC40: Thiếu Content-Type: application/json (gửi text/plain).
+- TC41: Body JSON lỗi cú pháp (malformed JSON).
+- TC42: Sai kiểu dữ liệu số (number) cho name, email, password.
+- TC43: Sai kiểu dữ liệu mảng/object (array/object).
+- TC44: Mật khẩu chứa khoảng trắng.
+- TC45: Đọc lại dữ liệu hồ sơ sau đăng ký (register -> login -> GET /api/users/me).
+- TC46: Gửi 2 request đăng ký song song cùng email (race condition).
+
+Tổng cộng chốt 46 test case cho POST /api/register, để trống cột Kết quả thực tế chờ chạy trên Postman. Đã ghi log Lượt 3 vào prompt_log.md và commit bước Audit + Extend cho FR-01.
+```
