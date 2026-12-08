@@ -318,3 +318,35 @@ tôi vừa rà lại 46 test case trong file fr09 coupon testcases, bạn sửa 
 
 Cột Kết quả thực tế vẫn để trống. Đã cập nhật README.md, ghi log Lượt 9 vào prompt_log.md và commit vòng review thứ 2 cho FR-09.
 ```
+
+
+## Lượt 10
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 18:59:53 (UTC+07:00)
+
+### Prompt
+
+```text
+xong bảng test case api 2 rồi, giờ bạn tạo giúp tôi file postman collection định dạng json cho toàn bộ 47 test case của api áp dụng mã giảm giá trong thư mục postman, dùng chung file môi trường local đã có sẵn và bổ sung thêm các biến cần thiết cho tài khoản admin với hai người dùng mẫu, thêm pre request script ở cấp collection để tự gắn header mã sinh viên, in ra console và tự tạo mã chạy tránh trùng mã giảm giá khi chạy lại, nhớ đặt lệnh lưu token trước các câu kiểm tra để không bị lỗi 401 dây chuyền nếu có lỗi mật khẩu, và tạo thêm một folder data driven kèm file csv khoảng 10 dòng phủ các giá trị biên của api này
+```
+
+### Output
+
+```text
+Đã tạo và kiểm tra cú pháp bộ tài nguyên thực thi Postman/Newman cho API 2 — FR-09 (POST /api/apply-coupon):
+
+1. Postman Collection (v2.1.0): postman/FR09_ApplyCoupon.postman_collection.json
+- Gồm 11 folder, 82 request: 00 - Setup (Admin & Users A, B), 01..09 phủ trọn bộ 47 test case chốt (TC01–TC47, tách rõ bước tạo user sạch/mã động/ghi coupon_usage cho TC18, TC22–TC26, TC37–TC39, TC42–TC43, TC45; kiểm tra thông báo lỗi hết hạn ở TC44; tách riêng TC46 Content-Type và TC47 total_amount chuỗi), và 10 - Data-Driven (CSV Runner) tự tạo user sạch chạy độc lập.
+- Pre-request Script cấp Collection: tự tạo couponRunId chống trùng mã giảm giá & email khi chạy lại, tự gắn header X-Student-Id từ biến studentId và in ra console.
+- Lệnh lưu token & user ID (adminToken, userAToken/userAId, userBToken/userBId, tcUserAToken/B...) được đặt ở đầu test script TRƯỚC mọi pm.test(...) trong try/catch để không bị lỗi 401 dây chuyền nếu login response có lỗi rò rỉ password.
+
+2. Cập nhật file môi trường dùng chung: postman/EShop_Local.postman_environment.json
+- Giữ nguyên studentId = 23120226 và baseUrl = http://localhost:3000; bổ sung 19 biến mới cho Admin, User A, User B, freshUser, tcUserA/B, couponRunId, delCouponId (tổng 24 biến).
+
+3. File CSV Data-Driven (10 dòng biên): postman/fr09_coupon_bva.csv
+- Phủ 10 dòng biên DD01–DD10: SAVE10 đúng biên 300k / dưới biên 299,999 / trên biên 300,001 (làm tròn xuống), BIGBUY 500k / 499,999, VIP100 300k, total = 0, total = -100,000, EXPIRED đúng ngưỡng 100k, và mã không tồn tại NOTEXIST99 (404).
+
+Đã cập nhật Report.md, ghi log Lượt 10 vào prompt_log.md và commit bộ tài nguyên Postman/CSV cho FR-09.
+```

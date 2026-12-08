@@ -1,0 +1,11 @@
+case_id,code,total_amount,expected_status,expected_discount,expected_final,note
+DD01,SAVE10,300000,200,30000,270000,Biên đúng ngưỡng tối thiểu SAVE10 (== 300k)
+DD02,SAVE10,299999,400,,,Biên dưới - 1 SAVE10 (299,999 < 300k)
+DD03,SAVE10,300001,200,30000,270001,Biên trên + 1 SAVE10 (300,001 làm tròn xuống)
+DD04,BIGBUY,500000,200,50000,450000,Biên đúng ngưỡng tối thiểu BIGBUY (== 500k)
+DD05,BIGBUY,499999,400,,,Biên dưới - 1 BIGBUY (499,999 < 500k)
+DD06,VIP100,300000,200,100000,200000,Biên đúng ngưỡng tối thiểu VIP100 (== 300k)
+DD07,SAVE10,0,400,,,Biên tổng đơn bằng 0
+DD08,SAVE10,-100000,400,,,Biên tổng đơn số âm (-100k)
+DD09,EXPIRED,100000,400,,,Mã hết hạn đúng bằng ngưỡng tối thiểu (100k)
+DD10,NOTEXIST99,500000,404,,,Mã giảm giá không tồn tại (404)

@@ -77,7 +77,11 @@
 - **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-09: 47 TC** (để trống cột Kết quả thực tế chờ chạy Postman). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
-*(Chưa thực hiện)*
+- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-09`:
+  - Collection (11 folders, 82 requests phủ đủ 47 TC chốt + Setup Admin/User A/B + Data-Driven CSV): [FR09_ApplyCoupon.postman_collection.json](./postman/FR09_ApplyCoupon.postman_collection.json)
+  - Environment local dùng chung (đã bổ sung biến Admin, User A, User B, `couponRunId`...): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+  - Dữ liệu Data-Driven CSV (10 dòng biên): [fr09_coupon_bva.csv](./postman/fr09_coupon_bva.csv)
+- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật kết quả + Bug Report.)*
 
 ---
 
