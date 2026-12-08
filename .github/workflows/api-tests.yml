@@ -1,0 +1,93 @@
+name: HW06 API Testing Pipeline (Newman)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout HW06 repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Clone EShop SUT backend
+        run: |
+          if [ ! -d "eshop-sut" ]; then
+            git clone --depth 1 https://github.com/ttbhanh/eshop-sut.git eshop-sut
+          fi
+
+      - name: Install EShop backend dependencies
+        working-directory: eshop-sut/backend
+        run: npm install
+
+      - name: Start EShop backend server on localhost:3000
+        working-directory: eshop-sut/backend
+        run: |
+          nohup node server.js > ../../backend_server.log 2>&1 &
+          echo "Waiting for EShop backend at http://localhost:3000 ..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000/api/products > /dev/null; then
+              echo "EShop backend is up and ready!"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "EShop backend failed to start:"
+          cat ../../backend_server.log
+          exit 1
+
+      - name: Install Newman & htmlextra reporter
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Prepare CI report output directory
+        run: mkdir -p reports/ci
+
+      - name: Run CI API Gate Suite (FR-01, FR-09, FR-15)
+        run: |
+          newman run postman/CI_API_Gate.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export reports/ci/newman_ci_gate.html \
+            --reporter-htmlextra-title "HW06 CI/CD Gate - FR01, FR09, FR15"
+
+      - name: Run Full Regression Suites (FR-01, FR-09, FR-15) for HTML Audit Artifacts
+        if: always()
+        continue-on-error: true
+        run: |
+          newman run postman/FR01_Register.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export reports/ci/newman_fr01_full.html \
+            --reporter-htmlextra-title "HW06 CI - FR01 Full Suite" || true
+
+          newman run postman/FR09_ApplyCoupon.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export reports/ci/newman_fr09_full.html \
+            --reporter-htmlextra-title "HW06 CI - FR09 Full Suite" || true
+
+          newman run postman/FR15_CreateProduct.postman_collection.json \
+            -e postman/EShop_Local.postman_environment.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export reports/ci/newman_fr15_full.html \
+            --reporter-htmlextra-title "HW06 CI - FR15 Full Suite" || true
+
+      - name: Upload Newman HTML Reports as Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-html-reports
+          path: |
+            reports/ci/*.html
+            backend_server.log
+          retention-days: 14

@@ -137,12 +137,19 @@
 ---
 
 ## 5. Các tính năng Postman đã sử dụng
-*(Sẽ liệt kê chi tiết sau khi xây dựng Postman Collection: Workspaces, Collections, Variables, Environments, Pre-request Scripts (`X-Student-Id`), Tests/Assertions + Schema Validation, Collection Runner / Data-driven CSV/JSON, Newman HTML Reporter, Mock Server / Monitor nếu áp dụng.)*
+1. **Collections & Folders:** Tổ chức 4 Collection độc lập (`FR01_Register`, `FR09_ApplyCoupon`, `FR15_CreateProduct`, `CI_API_Gate`) chia folder rõ ràng theo nhóm kiểm thử (Setup, Valid, EP/BVA, Security, Schema, Extended, Data-Driven).
+2. **Environments & Variables:** Dùng chung file môi trường local [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json) (`baseUrl`, `studentId = 23120226`, `adminToken`, `userAToken`, `userBToken`, `fr15UserToken`, các biến động `runId`/`couponRunId`/`prodRunId` và ID thực thể tạo động).
+3. **Collection-level Pre-request Scripts:** Tự động tạo mã chạy duy nhất chống trùng dữ liệu, tự động `upsert` header `X-Student-Id` từ biến môi trường và ghi log ra **Postman Console** làm bằng chứng thực thi.
+4. **Request-level Pre-request Scripts (`pm.sendRequest`):** Gửi request song song tạo race condition (`FR-01 TC46`), tự đăng ký/đăng nhập user sạch để cách ly giới hạn lượt dùng (`FR-09`), và tự đăng nhập Admin khi chạy Data-Driven độc lập (`FR-15`).
+5. **Test Scripts & Assertions (Chai BDD):** Kiểm tra mã HTTP, thời gian phản hồi `< 2000ms`, header `Content-Type`, JSON Schema, công thức nghiệp vụ, kiểm tra kiểu dữ liệu (`typeof price === 'number'`), kiểm tra không lộ `password` và lưu token trước assertion trong `try/catch` để tránh lỗi `401` dây chuyền.
+6. **Data-Driven Testing (Collection Runner / Newman `-d` với CSV):** 3 file CSV 10 dòng biên (`fr01_register_bva.csv`, `fr09_coupon_bva.csv`, `fr15_product_bva.csv` — tổng 30 iterations) sử dụng `pm.iterationData`.
+7. **Newman CLI & `newman-reporter-htmlextra`:** Xuất 6 báo cáo HTML trực quan trong thư mục `reports/` và tích hợp chạy tự động trong GitHub Actions CI/CD.
+8. **Tổng hợp Excel:** Xuất toàn bộ **143 test case**, 30 dòng CSV và 17 nhóm Bug tại [HW06_API_TestCases_Summary.xlsx](./testcases/HW06_API_TestCases_Summary.xlsx).
 
 ---
 
 ## 6. Tích hợp CI/CD
-*(Xem chi tiết tại `CICD_Report.md`)*
+- Đã cấu hình GitHub Actions tại [.github/workflows/api-tests.yml](./.github/workflows/api-tests.yml) tự khởi chạy backend EShop tại `http://localhost:3000`, chạy Newman (`CI_API_Gate` + 3 bộ full) và lưu báo cáo HTML làm Artifact. Xem chi tiết tại [CICD_Report.md](./CICD_Report.md).
 
 ---
 

@@ -575,3 +575,36 @@ tôi đã chạy xong 2 file báo cáo newman html cho api thêm sản phẩm m�
 
 3. Đồng bộ Report.md, README.md (tổng 3 API: 143 TC thực thi, 48 Đạt, 95 Lỗi, 17 nhóm Bug nguyên nhân gốc), ghi log Lượt 17 vào prompt_log.md và commit bước Execute & Bug Report cho API 3.
 ```
+
+
+## Lượt 18
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 22:09:58 (UTC+07:00)
+
+### Prompt
+
+```text
+xong cả 3 api rồi, giờ bạn tạo giúp tôi một file excel tổng hợp toàn bộ test case và bảng thống kê của cả 3 api vào thư mục testcases, đồng thời tạo file workflow github actions để tự chạy backend eshop ở localhost cổng 3000 rồi chạy bộ test newman xuất báo cáo html và lưu lại làm artifact
+```
+
+### Output
+
+```text
+Đã tạo hoàn chỉnh file Excel tổng hợp toàn bộ 3 API và cấu hình GitHub Actions CI/CD:
+
+1. File Excel tổng hợp: testcases/HW06_API_TestCases_Summary.xlsx (5 sheets, định dạng màu PASS/FAIL, freeze pane, auto-wrap):
+- Summary: Bảng tổng hợp kiểm thử 3 API (143 TC thực thi: 111 AI sau Audit + 32 Mở rộng; 48 Passed, 95 Failed, 17 nhóm Bug nguyên nhân gốc) + Bảng tổng hợp 30 dòng CSV Data-Driven (14 Passed, 16 Failed).
+- FR01_Register (46 TC): 46 TC chi tiết + 10 dòng CSV Data-Driven (10 Pass, 36 Fail).
+- FR09_ApplyCoupon (47 TC): 47 TC chi tiết + 10 dòng CSV Data-Driven (21 Pass, 26 Fail).
+- FR15_CreateProduct (50 TC): 50 TC chi tiết + 10 dòng CSV Data-Driven (17 Pass, 33 Fail).
+- Bugs_Summary (17): Bảng tổng hợp 17 nhóm Bug nguyên nhân gốc của cả 3 API.
+
+2. GitHub Actions CI/CD Workflow: .github/workflows/api-tests.yml + postman/CI_API_Gate.postman_collection.json:
+- Tự clone eshop-sut, cài đặt dependencies và khởi chạy backend EShop trên localhost:3000 kèm health-check.
+- Cài đặt newman + newman-reporter-htmlextra, chạy CI_API_Gate (phủ FR-01, FR-09, FR-15) để quyết định trạng thái Pass/Fail của pipeline (hỗ trợ 2 commit mẫu: All Passing & One Failing).
+- Chạy thêm 3 bộ Full Suite (continue-on-error: true) và upload toàn bộ báo cáo Newman HTML + backend_server.log làm Artifact (newman-html-reports).
+
+Đã cập nhật CICD_Report.md, Report.md (Mục 5 tính năng Postman & Mục 6 CI/CD), ghi log Lượt 18 vào prompt_log.md và commit.
+```
