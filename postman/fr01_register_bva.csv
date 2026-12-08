@@ -1,0 +1,11 @@
+case_id,name,email,password,expected_status,note
+DD01,A,dd01_{{runId}}@example.com,Password123!,200,Biên dưới name = 1 ký tự (hợp lệ)
+DD02,Le Van BVA,dd02_{{runId}}@example.com,Abcdef1!,200,Biên dưới password = 8 ký tự đủ 4 nhóm (hợp lệ)
+DD03,Le Van BVA,dd03_{{runId}}@example.com,Abcdefg1!,200,Biên dưới + 1 password = 9 ký tự (hợp lệ)
+DD04,Long Pwd User,dd04_{{runId}}@example.com,Aa1!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,200,Biên dài password = 64 ký tự (hợp lệ)
+DD05,Short Pwd User,dd05_{{runId}}@example.com,Abcde1!,400,Biên dưới - 1 password = 7 ký tự (không hợp lệ)
+DD06,Empty Pwd User,dd06_{{runId}}@example.com,,400,Biên password rỗng 0 ký tự (không hợp lệ)
+DD07,,dd07_{{runId}}@example.com,Password123!,400,Biên name rỗng 0 ký tự (không hợp lệ)
+DD08,"   ",dd08_{{runId}}@example.com,Password123!,400,Biên name toàn khoảng trắng (không hợp lệ)
+DD09,No Special User,dd09_{{runId}}@example.com,Abcdef12,400,Password 8 ký tự thiếu ký tự đặc biệt (không hợp lệ)
+DD10,Dup Seed User,test@eshop.com,Password123!,409,Email trùng tài khoản seed (409 Conflict)

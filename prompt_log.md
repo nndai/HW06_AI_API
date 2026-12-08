@@ -126,3 +126,35 @@ dựa trên bản phân tích vừa rồi, hãy cập nhật và chốt lại to
 
 Tổng cộng chốt 46 test case cho POST /api/register, để trống cột Kết quả thực tế chờ chạy trên Postman. Đã ghi log Lượt 3 vào prompt_log.md và commit bước Audit + Extend cho FR-01.
 ```
+
+
+## Lượt 4
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 15:10:22 (UTC+07:00)
+
+### Prompt
+
+```text
+giờ qua bước thực thi cho api đăng ký tài khoản, dựa trên bảng test case đã chốt ở trên, hãy tạo giúp tôi file postman collection định dạng json chứa đầy đủ các request và test script kiểm tra mã trạng thái, thời gian phản hồi, cấu trúc schema json và không lộ mật khẩu, thêm pre request script ở cấp collection để tự động gắn header mã sinh viên lấy từ biến môi trường và in ra console để tôi chụp ảnh bằng chứng, đồng thời tạo file biến môi trường local chạy ở localhost cổng 3000 có biến mã sinh viên, và tạo một file dữ liệu csv khoảng 10 dòng phủ các trường hợp biên để tôi chạy data driven bằng postman với newman
+```
+
+### Output
+
+```text
+Đã tạo và kiểm tra cú pháp bộ tài nguyên thực thi Postman/Newman cho API 1 — FR-01 (POST /api/register):
+
+1. Postman Collection (v2.1.0): postman/FR01_Register.postman_collection.json
+- Gồm 10 folder, 55 request (phủ trọn bộ 46 test case chốt TC01–TC46, trong đó các TC đa bước như TC30, TC32, TC33, TC37, TC45 được tách bước rõ ràng, TC46 dùng pm.sendRequest song song, kèm folder 10 - Data-Driven (CSV Runner)).
+- Pre-request Script ở cấp Collection: tự động tạo runId chống trùng email khi chạy lặp lại, lấy biến studentId từ environment để upsert header X-Student-Id vào mọi request, và in console.log gồm tên request, method, URL, X-Student-Id, timestamp để chụp ảnh bằng chứng.
+- Test Script ở cấp Collection & từng request: kiểm tra thời gian phản hồi (< 2000ms), kiểm tra header X-Student-Id đã gửi, mã trạng thái HTTP, Content-Type application/json, cấu trúc JSON schema (200 gồm message & id nguyên dương; lỗi gồm error/message không lộ HTML/SQLITE_), và kiểm tra không lộ mật khẩu (không có key password và không echo mật khẩu gốc).
+
+2. File biến môi trường local: postman/EShop_Local.postman_environment.json
+- Chứa baseUrl = http://localhost:3000, studentId = YOUR_STUDENT_ID (cần thay bằng MSSV thật trước khi chạy), runId, userToken, tc46ParallelStatus.
+
+3. File dữ liệu CSV Data-Driven (10 dòng biên): postman/fr01_register_bva.csv
+- Gồm 10 dòng DD01–DD10 phủ các trường hợp biên: name 1 ký tự, password 8/9/64/7/0 ký tự, name rỗng, name toàn khoảng trắng, password 8 ký tự thiếu ký tự đặc biệt, và email trùng seed (409).
+
+Đã cập nhật Report.md, ghi log Lượt 4 vào prompt_log.md và commit bộ file Postman/CSV cho FR-01.
+```

@@ -1,0 +1,3395 @@
+{
+  "info": {
+    "name": "HW06 - FR01 Register API (POST /api/register)",
+    "_postman_id": "a1f60101-hw06-4001-9001-fr01register01",
+    "description": "Bộ kiểm thử API FR-01 (POST /api/register) gồm 46 test case chốt (36 TC sau Audit + 10 TC Mở rộng) và 1 folder Data-Driven CSV.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Tự động tạo runId cho mỗi lần chạy để tránh trùng email khi chạy lại",
+          "if (!pm.environment.get('runId')) {",
+          "    pm.environment.set('runId', Date.now().toString().slice(-6));",
+          "}",
+          "",
+          "// Lấy mã sinh viên từ biến môi trường và gắn header X-Student-Id",
+          "const studentId = pm.environment.get('studentId') || 'MISSING_STUDENT_ID';",
+          "pm.request.headers.upsert({",
+          "    key: 'X-Student-Id',",
+          "    value: studentId",
+          "});",
+          "",
+          "// In log ra Postman Console để chụp ảnh bằng chứng Anti-AI-Cheat",
+          "console.log(`[HW06][Pre-request] Request: ${pm.info.requestName} | ${pm.request.method} ${pm.request.url.toString()}`);",
+          "console.log(`[HW06][Pre-request] X-Student-Id: ${studentId} | Timestamp: ${new Date().toISOString()}`);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Common Collection-level assertions",
+          "pm.test('[Common] Response time < 2000ms', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+          "});",
+          "",
+          "pm.test('[Common] Header X-Student-Id đã được gửi', function () {",
+          "    const sid = pm.request.headers.get('X-Student-Id');",
+          "    pm.expect(sid).to.be.a('string').and.not.empty;",
+          "    pm.expect(sid).to.not.eql('MISSING_STUDENT_ID');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Valid (TC01-TC06)",
+      "item": [
+        {
+          "name": "TC01 - Đăng ký hợp lệ chuẩn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"email\": \"valid01_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC02 - Tên tiếng Việt có dấu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyễn Văn Ánh\",\n  \"email\": \"valid02_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC03 - Tên biên dưới 1 ký tự (giả định >= 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"valid03_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC04 - Email có dấu chấm, +, subdomain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tran Thi B\",\n  \"email\": \"user.name+04{{runId}}@sub.domain.vn\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC05 - Mật khẩu đúng biên dưới 8 ký tự",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcdef1!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Le Van C\",\n  \"email\": \"valid05_{{runId}}@example.com\",\n  \"password\": \"Abcdef1!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC06 - Mật khẩu dùng các ký tự đặc biệt @$%*?&",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Pass1@2$3%4?');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pham Van D\",\n  \"email\": \"valid06_{{runId}}@example.com\",\n  \"password\": \"Pass1@2$3%4?\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Missing Fields (TC07-TC10)",
+      "item": [
+        {
+          "name": "TC07 - Thiếu trường name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"miss07_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC08 - Thiếu trường email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC09 - Thiếu trường password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen Van A\",\n  \"email\": \"miss09_{{runId}}@example.com\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC10 - Body JSON rỗng {}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Empty & Null (TC11-TC13)",
+      "item": [
+        {
+          "name": "TC11 - name là chuỗi rỗng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"empty11_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC12 - name chỉ chứa khoảng trắng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"   \",\n  \"email\": \"empty12_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC13 - Các trường mang giá trị null",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": null,\n  \"email\": null,\n  \"password\": null\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Invalid Email Format (TC14-TC19)",
+      "item": [
+        {
+          "name": "TC14 - Email không có @",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 14\",\n  \"email\": \"invalidemail.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC15 - Email thiếu phần local trước @",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 15\",\n  \"email\": \"@domain.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC16 - Email thiếu domain sau @",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 16\",\n  \"email\": \"user16@\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC17 - Email thiếu TLD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 17\",\n  \"email\": \"user17@domain\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC18 - Email chứa khoảng trắng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 18\",\n  \"email\": \"user 18@domain.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC19 - Email chứa hai ký tự @",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 19\",\n  \"email\": \"user19@@domain.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Password Boundaries & Complexity (TC20-TC28)",
+      "item": [
+        {
+          "name": "TC20 - Mật khẩu rỗng (length = 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 20\",\n  \"email\": \"pwd20_{{runId}}@example.com\",\n  \"password\": \"\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC21 - Mật khẩu 7 ký tự (biên dưới - 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcde1!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 21\",\n  \"email\": \"pwd21_{{runId}}@example.com\",\n  \"password\": \"Abcde1!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC22 - Mật khẩu 9 ký tự (biên dưới + 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcdefg1!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 22\",\n  \"email\": \"pwd22_{{runId}}@example.com\",\n  \"password\": \"Abcdefg1!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC23 - Mật khẩu dài 64 ký tự (giả định >= 64)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Aa1!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 23\",\n  \"email\": \"pwd23_{{runId}}@example.com\",\n  \"password\": \"Aa1!aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC24 - Mật khẩu thiếu chữ hoa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('abcdef1!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 24\",\n  \"email\": \"pwd24_{{runId}}@example.com\",\n  \"password\": \"abcdef1!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC25 - Mật khẩu thiếu chữ thường",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('ABCDEF1!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 25\",\n  \"email\": \"pwd25_{{runId}}@example.com\",\n  \"password\": \"ABCDEF1!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC26 - Mật khẩu thiếu chữ số",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcdefg!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 26\",\n  \"email\": \"pwd26_{{runId}}@example.com\",\n  \"password\": \"Abcdefg!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC27 - Mật khẩu thiếu ký tự đặc biệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcdef12');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 27\",\n  \"email\": \"pwd27_{{runId}}@example.com\",\n  \"password\": \"Abcdef12\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC28 - Ký tự đặc biệt ngoài tập @$!%*?& (#)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcdef1#');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User 28\",\n  \"email\": \"pwd28_{{runId}}@example.com\",\n  \"password\": \"Abcdef1#\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Duplicate Email (TC29-TC31)",
+      "item": [
+        {
+          "name": "TC29 - Trùng email seed test@eshop.com",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup Seed\",\n  \"email\": \"test@eshop.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC30a - Đăng ký lần 1 (tạo email dup30)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup First\",\n  \"email\": \"dup30_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC30b - Đăng ký lặp lại lần 2 cùng email dup30",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup Second\",\n  \"email\": \"dup30_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC31 - Trùng email khác hoa/thường TEST@ESHOP.COM",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup Case\",\n  \"email\": \"TEST@ESHOP.COM\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Post-Registration State & Security (TC32-TC34)",
+      "item": [
+        {
+          "name": "TC32a - Đăng ký tài khoản kiểm tra trạng thái",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"State User 32\",\n  \"email\": \"state32_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC32b - Đăng nhập ngay sau khi đăng ký",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.expect(data).to.have.property('user').that.is.an('object');",
+                  "    pm.expect(data.user.role).to.eql('user');",
+                  "    pm.expect(data.user).to.not.have.property('password');",
+                  "    pm.environment.set('userToken', data.token);",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"state32_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC33a - Đăng ký gửi kèm role=admin (Mass Assignment)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Role Test\",\n  \"email\": \"role33_{{runId}}@example.com\",\n  \"password\": \"Password123!\",\n  \"role\": \"admin\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC33b - Login xác minh role vẫn là user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.expect(data).to.have.property('user').that.is.an('object');",
+                  "    pm.expect(data.user.role).to.eql('user');",
+                  "    pm.expect(data.user).to.not.have.property('password');",
+                  "    pm.environment.set('userToken', data.token);",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"role33_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC34 - SQL Injection trên trường email (không khoảng trắng)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SQLi Email\",\n  \"email\": \"sqli'OR'1'='1@test.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - JSON Schema Validation (TC35-TC36)",
+      "item": [
+        {
+          "name": "TC35 - Schema JSON phản hồi thành công 200 OK",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});",
+                  "pm.test('Exact keys in 200 response are only message and id', function () {",
+                  "    const keys = Object.keys(pm.response.json()).sort();",
+                  "    pm.expect(keys).to.eql(['id', 'message']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Schema Ok\",\n  \"email\": \"schema35_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC36 - Schema JSON phản hồi lỗi 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Schema Err\",\n  \"email\": \"invalid-email\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09 - Extended Test Cases (TC37-TC46)",
+      "item": [
+        {
+          "name": "TC37a - Đăng ký kiểm tra lưu mật khẩu (SEC-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sec User 37\",\n  \"email\": \"sec37_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC37b - Đăng nhập sai hoa/thường mật khẩu phải bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sec37_{{runId}}@example.com\",\n  \"password\": \"password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC37c - Đăng nhập đúng mật khẩu lấy token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.expect(data).to.have.property('user').that.is.an('object');",
+                  "    pm.expect(data.user.role).to.eql('user');",
+                  "    pm.expect(data.user).to.not.have.property('password');",
+                  "    pm.environment.set('userToken', data.token);",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sec37_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC37d - GET /api/users/me không lộ password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Profile response does not expose password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(data.role).to.eql('user');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "TC38 - SQL Injection trong trường name (SEC-05)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is one of [200, 400]', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});",
+                  "pm.test('No 500 error or SQLite leak on SQLi name', function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(500);",
+                  "    pm.expect(pm.response.text()).to.not.include('SQLITE_');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyen'; DROP TABLE users; --\",\n  \"email\": \"sqli38_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC39a - Stored XSS payload trong trường name (SEC-04)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});",
+                  "pm.test('Response is JSON, not HTML', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.not.include('text/html');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"<script>alert('xss')</script>\",\n  \"email\": \"xss39_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC40 - Thiếu Content-Type application/json (gửi text/plain)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is one of [400, 415]', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 415]);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Plain User\",\"email\":\"plain40_{{runId}}@example.com\",\"password\":\"Password123!\"}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC41 - Body JSON lỗi cú pháp (Malformed JSON)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Broken\",\"email\":\"broken@example.com\","
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC42 - Sai kiểu dữ liệu số (number) cho name, email, password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": 12345,\n  \"email\": 67890,\n  \"password\": 12345678\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC43 - Sai kiểu dữ liệu mảng/object (array/object)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": [\n    \"Nguyen\"\n  ],\n  \"email\": {\n    \"a\": \"b@c.com\"\n  },\n  \"password\": [\n    \"Password123!\"\n  ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC44 - Mật khẩu chứa khoảng trắng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Error JSON schema contains error or message string without stack trace', function () {",
+                  "    const text = pm.response.text();",
+                  "    pm.expect(text).to.not.include('<!DOCTYPE html>');",
+                  "    pm.expect(text).to.not.include('SQLITE_');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    const msg = data.error || data.message;",
+                  "    pm.expect(msg).to.be.a('string').and.not.empty;",
+                  "});",
+                  "pm.test('Error response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Abcd 123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Space Pwd\",\n  \"email\": \"space44_{{runId}}@example.com\",\n  \"password\": \"Abcd 123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC45a - Đăng ký đọc lại hồ sơ (register)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Success JSON schema matches API Spec (message & positive int id)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "    pm.expect(data).to.have.property('id');",
+                  "    pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    pm.expect(Number.isInteger(data.id)).to.be.true;",
+                  "});",
+                  "pm.test('Response does not leak password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(pm.response.text()).to.not.include('\"password\"');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Trần Minh Đức\",\n  \"email\": \"read45_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC45b - Login lấy JWT cho TC45",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.expect(data).to.have.property('user').that.is.an('object');",
+                  "    pm.expect(data.user.role).to.eql('user');",
+                  "    pm.expect(data.user).to.not.have.property('password');",
+                  "    pm.environment.set('userToken', data.token);",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"read45_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC45c - GET /api/users/me xác minh dữ liệu lưu bền vững",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Profile response does not expose password', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('object');",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    pm.expect(data.role).to.eql('user');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});",
+                  "pm.test('Stored profile matches registered Vietnamese name & email', function () {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.name).to.eql('Trần Minh Đức');",
+                  "    pm.expect(data.email).to.eql(`read45_${pm.environment.get('runId')}@example.com`);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "TC46 - Race condition: gửi 2 request song song cùng email",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Bắn 1 request song song cùng email ngay trước request chính để tạo race condition",
+                  "const baseUrl = pm.environment.get('baseUrl');",
+                  "const runId = pm.environment.get('runId');",
+                  "const studentId = pm.environment.get('studentId') || 'MISSING_STUDENT_ID';",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/api/register`,",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json', 'X-Student-Id': studentId },",
+                  "    body: {",
+                  "        mode: 'raw',",
+                  "        raw: JSON.stringify({ name: 'Race User Parallel', email: `race46_${runId}@example.com`, password: 'Password123!' })",
+                  "    }",
+                  "}, function (err, res) {",
+                  "    pm.environment.set('tc46ParallelStatus', res ? res.code : 0);",
+                  "    console.log('[TC46 Parallel Response Status]:', res ? res.code : err);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is one of [200, 409]', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 409]);",
+                  "});",
+                  "pm.test('Response Content-Type is application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Response body does not echo raw password', function () {",
+                  "    pm.expect(pm.response.text()).to.not.include('Password123!');",
+                  "});",
+                  "pm.test('Concurrent requests: exactly one succeeds (200) and the other is 409 (no 500)', function () {",
+                  "    const parallelCode = Number(pm.environment.get('tc46ParallelStatus') || 0);",
+                  "    const mainCode = pm.response.code;",
+                  "    pm.expect(mainCode).to.not.eql(500);",
+                  "    if (parallelCode > 0) {",
+                  "        const pair = [mainCode, parallelCode].sort();",
+                  "        pm.expect(pair).to.eql([200, 409]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Race User\",\n  \"email\": \"race46_{{runId}}@example.com\",\n  \"password\": \"Password123!\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Data-Driven (CSV Runner)",
+      "item": [
+        {
+          "name": "DD - POST /api/register (Data-Driven BVA)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Nếu chạy kèm file CSV (fr01_register_bva.csv), dùng dữ liệu từ iterationData;",
+                  "// nếu chạy thường không có CSV, fallback giá trị hợp lệ để không làm fail collection.",
+                  "const runId = pm.environment.get('runId') || Date.now().toString().slice(-6);",
+                  "const hasCsv = pm.iterationData.has('expected_status');",
+                  "const caseId = hasCsv ? pm.iterationData.get('case_id') : 'DD_DEFAULT';",
+                  "const nameVal = hasCsv ? pm.iterationData.get('name') : 'Data Driven Default';",
+                  "let emailVal = hasCsv ? pm.iterationData.get('email') : `dd_default_${runId}@example.com`;",
+                  "emailVal = String(emailVal).replace('{{runId}}', runId);",
+                  "const pwdVal = hasCsv ? pm.iterationData.get('password') : 'Password123!';",
+                  "const expStatus = hasCsv ? Number(pm.iterationData.get('expected_status')) : 200;",
+                  "pm.variables.set('dd_case_id', caseId);",
+                  "pm.variables.set('dd_name', nameVal);",
+                  "pm.variables.set('dd_email', emailVal);",
+                  "pm.variables.set('dd_password', pwdVal);",
+                  "pm.variables.set('dd_expected_status', expStatus);",
+                  "console.log(`[Data-Driven] Case=${caseId} | Email=${emailVal} | Expected=${expStatus}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const caseId = pm.variables.get('dd_case_id');",
+                  "const expectedStatus = Number(pm.variables.get('dd_expected_status'));",
+                  "const sentPwd = pm.variables.get('dd_password');",
+                  "pm.test(`[${caseId}] Status code matches expected (${expectedStatus})`, function () {",
+                  "    pm.response.to.have.status(expectedStatus);",
+                  "});",
+                  "pm.test(`[${caseId}] Content-Type is JSON & no password leak`, function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.not.have.property('password');",
+                  "    if (sentPwd && String(sentPwd).length > 0) {",
+                  "        pm.expect(pm.response.text()).to.not.include(String(sentPwd));",
+                  "    }",
+                  "    if (expectedStatus === 200) {",
+                  "        pm.expect(data).to.have.property('message', 'User registered successfully');",
+                  "        pm.expect(data.id).to.be.a('number').and.above(0);",
+                  "    } else {",
+                  "        pm.expect(data.error || data.message).to.be.a('string').and.not.empty;",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{dd_name}}\",\n  \"email\": \"{{dd_email}}\",\n  \"password\": \"{{dd_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "Chạy bằng Postman Collection Runner hoặc Newman với --folder \"10 - Data-Driven (CSV Runner)\" -d postman/fr01_register_bva.csv"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

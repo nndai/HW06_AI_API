@@ -33,7 +33,11 @@
 - **Tổng số test case chốt cho FR-01:** **46 test case** (để trống cột Kết quả thực tế chờ chạy trên Postman). Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.5. Thực thi & Kết quả Newman (Bước 4 — Execute)
-*(Chưa thực hiện)*
+- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-01`:
+  - Collection (55 requests phủ đủ 46 TC chốt + folder Data-Driven CSV): [FR01_Register.postman_collection.json](./postman/FR01_Register.postman_collection.json)
+  - Environment local (`http://localhost:3000`, biến `studentId`): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+  - Dữ liệu Data-Driven CSV (10 dòng biên): [fr01_register_bva.csv](./postman/fr01_register_bva.csv)
+- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật bảng kết quả + báo cáo HTML.)*
 
 ### 2.6. Lỗi phát hiện (Bước 5 — Bugs)
 *(Xem chi tiết tại `Bug_Report.md`)*
