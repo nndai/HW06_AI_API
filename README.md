@@ -7,7 +7,8 @@
   1. **Pool A — FR-01:** Đăng ký tài khoản (`POST /api/register`)
   2. **Pool B — FR-09:** Áp dụng mã giảm giá (`POST /api/apply-coupon`)
   3. **Pool C — FR-15 (& FR-12):** Admin thêm sản phẩm mới (`POST /api/products`)
-- **Kho lưu trữ GitHub:** *(Cập nhật link public repo trước khi nộp)*
+- **Sinh viên thực hiện:** Nguyễn Ngọc Đại — **MSSV:** `23120226`
+- **Kho lưu trữ GitHub:** https://github.com/nndai/HW06_AI_API
 
 ---
 
@@ -35,7 +36,7 @@
 | **API 3 — FR-15** | `POST /api/products` | 39 *(36 gốc tách a/b)* | 11 | 50 | 17 | 33 | 5 |
 | **Tổng cộng (3 API)** | | **111** | **32** | **143** | **48** | **95** | **17** |
 
-*(Bảng này sẽ được cập nhật đầy đủ sau khi hoàn tất kiểm duyệt, mở rộng và thực thi Newman cho cả 3 API.)*
+*(Đã hoàn tất kiểm duyệt, mở rộng và thực thi Newman cho cả 3 API + 30 dòng CSV Data-Driven; toàn bộ 17 bug đã tạo GitHub Issues [#1–#17](https://github.com/nndai/HW06_AI_API/issues?q=is%3Aissue).)*
 
 ---
 

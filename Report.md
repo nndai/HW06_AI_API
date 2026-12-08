@@ -1,12 +1,32 @@
 # Báo cáo Kiểm thử API (HW06-AI) — Hệ thống EShop
 
-## 1. Giới thiệu & Phạm vi kiểm thử
+## 1. Giới thiệu, Phạm vi & Tóm tắt Kết quả Kiểm thử
+- **Sinh viên thực hiện:** Nguyễn Ngọc Đại — **MSSV:** `23120226`
+- **Kho lưu trữ GitHub công khai:** https://github.com/nndai/HW06_AI_API
 - **SUT:** EShop Backend API (`http://localhost:3000`, Node.js + Express + SQLite)
 - **Tài liệu đặc tả tham chiếu:** `eshop-sut/README.md` (SRS) và `eshop-sut/api_specification.md` (API Specification), bao gồm các yêu cầu bảo mật `SEC-01`–`SEC-07`.
 - **3 API được chọn (đảm bảo 1 API mỗi Pool A, B, C):**
   1. **Pool A — FR-01:** Đăng ký tài khoản — `POST /api/register`
   2. **Pool B — FR-09:** Áp dụng mã giảm giá — `POST /api/apply-coupon`
   3. **Pool C — FR-15 (& FR-12):** Admin thêm sản phẩm mới — `POST /api/products`
+
+### Bảng tổng hợp kết quả kiểm thử 3 API (đồng bộ từ [HW06_API_TestCases_Summary.xlsx](./testcases/HW06_API_TestCases_Summary.xlsx))
+
+| API / Feature | Pool | Endpoint | AI sinh (sau Audit) | Mở rộng (Extend) | Tổng thực thi | Passed | Failed | Tỷ lệ Pass | Số Bug gốc |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **API 1 — FR-01** | Pool A | `POST /api/register` | 36 | 10 | 46 | 10 | 36 | 21.7% | 5 ([#1](https://github.com/nndai/HW06_AI_API/issues/1)–[#5](https://github.com/nndai/HW06_AI_API/issues/5)) |
+| **API 2 — FR-09** | Pool B | `POST /api/apply-coupon` | 36 | 11 | 47 | 21 | 26 | 44.7% | 7 ([#6](https://github.com/nndai/HW06_AI_API/issues/6)–[#12](https://github.com/nndai/HW06_AI_API/issues/12)) |
+| **API 3 — FR-15** | Pool C | `POST /api/products` | 39 *(36 gốc tách a/b)* | 11 | 50 | 17 | 33 | 34.0% | 5 ([#13](https://github.com/nndai/HW06_AI_API/issues/13)–[#17](https://github.com/nndai/HW06_AI_API/issues/17)) |
+| **Tổng cộng (3 API)** | **A+B+C** | **3 Endpoints** | **111** | **32** | **143** | **48** | **95** | **33.6%** | **17** |
+
+### Bảng tổng hợp chạy Data-Driven CSV (30 dòng biên)
+
+| API | File CSV | Số dòng (Iterations) | Passed | Failed | Báo cáo Newman HTML |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **API 1 — FR-01** | [fr01_register_bva.csv](./postman/fr01_register_bva.csv) | 10 | 4 | 6 | [newman_fr01_datadriven.html](./reports/newman_fr01_datadriven.html) |
+| **API 2 — FR-09** | [fr09_coupon_bva.csv](./postman/fr09_coupon_bva.csv) | 10 | 6 | 4 | [newman_fr09_datadriven.html](./reports/newman_fr09_datadriven.html) |
+| **API 3 — FR-15** | [fr15_product_bva.csv](./postman/fr15_product_bva.csv) | 10 | 4 | 6 | [newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html) |
+| **Tổng cộng CSV** | **3 file CSV** | **30** | **14** | **16** | **3 báo cáo HTML** |
 
 ---
 
@@ -30,7 +50,7 @@
 
 ### 2.4. Mở rộng test case (Bước 3 — Extend: +10 TC)
 - Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) đúng phạm vi `POST /api/register` kèm giải thích lý do AI bỏ sót: kiểm tra lưu mật khẩu không plaintext qua login & profile (`SEC-01`), SQLi ở `name` (`SEC-05`), XSS ở `name` (`SEC-04`), thiếu `Content-Type`, JSON lỗi cú pháp, sai kiểu số, sai kiểu mảng/object, mật khẩu chứa khoảng trắng, đọc lại hồ sơ sau đăng ký (`register → login → users/me`), và race condition gửi 2 request song song cùng email.
-- **Tổng số test case chốt cho FR-01:** **46 test case** (để trống cột Kết quả thực tế chờ chạy trên Postman). Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
+- **Tổng số test case chốt cho FR-01:** **46 test case** (đã thực thi đầy đủ trên Postman + Newman). Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.5. Thực thi & Kết quả Newman (Bước 4 — Execute)
 - Tài nguyên thực thi:
@@ -74,7 +94,7 @@
     5. Bổ sung bước chuẩn bị gọi API ghi nhận lượt dùng (`coupon_usage`) cho nhóm test hết lượt & IDOR (`TC23`–`TC26`, `TC42`–`TC43`).
     6. Tách `TC46` thành 2 test case độc lập: `TC46` (thiếu `Content-Type: application/json`) và `TC47` (gửi `total_amount` dạng chuỗi `"500000"`) để không gộp hai lỗi.
     7. Chốt duy nhất mã **`200`** kèm `discount_amount === 0` cho `TC37`.
-- **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-09: 47 TC** (để trống cột Kết quả thực tế chờ chạy Postman). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
+- **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-09: 47 TC** (đã thực thi đầy đủ trên Postman + Newman). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 - Tài nguyên thực thi:
@@ -136,15 +156,19 @@
 
 ---
 
-## 5. Các tính năng Postman đã sử dụng
-1. **Collections & Folders:** Tổ chức 4 Collection độc lập (`FR01_Register`, `FR09_ApplyCoupon`, `FR15_CreateProduct`, `CI_API_Gate`) chia folder rõ ràng theo nhóm kiểm thử (Setup, Valid, EP/BVA, Security, Schema, Extended, Data-Driven).
-2. **Environments & Variables:** Dùng chung file môi trường local [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json) (`baseUrl`, `studentId = 23120226`, `adminToken`, `userAToken`, `userBToken`, `fr15UserToken`, các biến động `runId`/`couponRunId`/`prodRunId` và ID thực thể tạo động).
-3. **Collection-level Pre-request Scripts:** Tự động tạo mã chạy duy nhất chống trùng dữ liệu, tự động `upsert` header `X-Student-Id` từ biến môi trường và ghi log ra **Postman Console** làm bằng chứng thực thi.
-4. **Request-level Pre-request Scripts (`pm.sendRequest`):** Gửi request song song tạo race condition (`FR-01 TC46`), tự đăng ký/đăng nhập user sạch để cách ly giới hạn lượt dùng (`FR-09`), và tự đăng nhập Admin khi chạy Data-Driven độc lập (`FR-15`).
-5. **Test Scripts & Assertions (Chai BDD):** Kiểm tra mã HTTP, thời gian phản hồi `< 2000ms`, header `Content-Type`, JSON Schema, công thức nghiệp vụ, kiểm tra kiểu dữ liệu (`typeof price === 'number'`), kiểm tra không lộ `password` và lưu token trước assertion trong `try/catch` để tránh lỗi `401` dây chuyền.
-6. **Data-Driven Testing (Collection Runner / Newman `-d` với CSV):** 3 file CSV 10 dòng biên (`fr01_register_bva.csv`, `fr09_coupon_bva.csv`, `fr15_product_bva.csv` — tổng 30 iterations) sử dụng `pm.iterationData`.
-7. **Newman CLI & `newman-reporter-htmlextra`:** Xuất 6 báo cáo HTML trực quan trong thư mục `reports/` và tích hợp chạy tự động trong GitHub Actions CI/CD.
-8. **Tổng hợp Excel:** Xuất toàn bộ **143 test case**, 30 dòng CSV và 17 nhóm Bug tại [HW06_API_TestCases_Summary.xlsx](./testcases/HW06_API_TestCases_Summary.xlsx).
+## 5. Các tính năng Postman đã sử dụng & Bằng chứng `X-Student-Id`
+1. **Workspaces:** Quản lý tập trung toàn bộ Collection & Environment trong workspace cá nhân (`Đại Nguyễn Ngọc's Workspace`).
+2. **Collections & Folders:** Tổ chức 4 Collection độc lập (`FR01_Register`, `FR09_ApplyCoupon`, `FR15_CreateProduct`, `CI_API_Gate`) chia folder rõ ràng theo nhóm kiểm thử (Setup, Valid, EP/BVA, Security, Schema, Extended, Data-Driven).
+3. **Environments & Variables:** Dùng chung file môi trường local [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json) (`baseUrl = http://localhost:3000`, `studentId = 23120226`, `adminToken`, `userAToken`, `userBToken`, `fr15UserToken`, các biến động `runId`/`couponRunId`/`prodRunId` và ID thực thể tạo động).
+4. **Collection-level Pre-request Scripts & Postman Console:** Tự động tạo mã chạy duy nhất chống trùng dữ liệu, tự động `upsert` header `X-Student-Id: 23120226` từ biến môi trường và ghi log ra **Postman Console** làm bằng chứng thực thi.
+5. **Request-level Pre-request Scripts (`pm.sendRequest`):** Gửi request song song tạo race condition (`FR-01 TC46`), tự đăng ký/đăng nhập user sạch để cách ly giới hạn lượt dùng (`FR-09`), và tự đăng nhập Admin khi chạy Data-Driven độc lập (`FR-15`).
+6. **Test Scripts & Assertions (Chai BDD):** Kiểm tra mã HTTP, thời gian phản hồi `< 2000ms`, header `Content-Type`, JSON Schema, công thức nghiệp vụ, kiểm tra kiểu dữ liệu (`typeof price === 'number'`), kiểm tra không lộ `password` và lưu token trước assertion trong `try/catch` để tránh lỗi `401` dây chuyền.
+7. **Data-Driven Testing (Collection Runner / Newman `-d` với CSV):** 3 file CSV 10 dòng biên (`fr01_register_bva.csv`, `fr09_coupon_bva.csv`, `fr15_product_bva.csv` — tổng 30 iterations) sử dụng `pm.iterationData`.
+8. **Newman CLI & `newman-reporter-htmlextra`:** Xuất 6 báo cáo HTML trực quan trong thư mục `reports/` và tích hợp chạy tự động trong GitHub Actions CI/CD.
+9. **Tổng hợp Excel:** Xuất toàn bộ **143 test case**, 30 dòng CSV và 17 nhóm Bug tại [HW06_API_TestCases_Summary.xlsx](./testcases/HW06_API_TestCases_Summary.xlsx).
+
+### Bằng chứng Pre-request Script gắn header `X-Student-Id: 23120226` (Postman Console)
+![Bằng chứng header X-Student-Id trong Postman Console](./screenshots/postman.png)
 
 ---
 

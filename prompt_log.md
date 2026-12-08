@@ -608,3 +608,36 @@ xong cả 3 api rồi, giờ bạn tạo giúp tôi một file excel tổng hợ
 
 Đã cập nhật CICD_Report.md, Report.md (Mục 5 tính năng Postman & Mục 6 CI/CD), ghi log Lượt 18 vào prompt_log.md và commit.
 ```
+
+
+## Lượt 19
+
+Tool: Antigravity
+
+Thời gian: 09/12/2026 01:39:52 (UTC+07:00)
+
+### Prompt
+
+```text
+kiểm tra các ảnh bug tôi mới chụp, xem report còn thiếu gì sửa lại cho chuẩn theo yêu cầu, cicd tôi sẽ làm sau, chưa commit
+```
+
+### Output
+
+```text
+1. Kết quả kiểm tra toàn bộ ảnh bằng chứng (19 ảnh):
+- screenshots/github_issues.png: rõ nét, hiển thị đầy đủ 17 GitHub Issues (#1–#17) trên repo nndai/HW06_AI_API kèm label bug và mức độ (critical/high/medium).
+- screenshots/postman.png: rõ nét, thể hiện đầy đủ Workspaces, Postman Console log Pre-request Script và Request Header X-Student-Id: "23120226" trên localhost:3000.
+- screenshots/issues/BUG-FR01-01.png .. BUG-FR15-05.png (17 ảnh 1920x1080): đã kiểm tra tồn tại đủ 18/18 liên kết ảnh trong Bug_Report.md (0 ảnh lỗi/thiếu, 0 placeholder sót); ảnh chụp sắc nét đầy đủ URL localhost:3000, Request/Response Body và khối TEST FAILURES màu đỏ.
+
+2. Đã sửa & bổ sung các điểm còn thiếu trong Report.md và README.md theo chuẩn HW06:
+- Report.md: bổ sung thông tin sinh viên (MSSV 23120226), link GitHub public repo, bảng tổng hợp 3 API (143 TC, 17 Bug kèm link Issue #1–#17) và bảng tổng hợp 30 dòng CSV Data-Driven (đồng bộ từ Excel theo quy định Homework Policies); xóa 2 ghi chú cũ "(để trống cột Kết quả thực tế...)"; bổ sung tính năng Workspaces & Postman Console và nhúng trực tiếp ảnh bằng chứng Anti-AI-Cheat screenshots/postman.png vào Mục 5.
+- README.md: cập nhật thông tin sinh viên, link GitHub repo https://github.com/nndai/HW06_AI_API và gỡ ghi chú cũ dưới bảng Test Summary.
+
+3. Các hạng mục còn lại của HW06 cần hoàn thiện trước khi nộp (ngoài CI/CD bạn sẽ làm sau):
+- AI_Critique.md (200–300 từ, bắt buộc).
+- agent_skill/ (Thiết kế trình sinh test API bằng AI — Bloom G9.5: sơ đồ tự vẽ + mã giả + Agent Skill).
+- Bảng tự đánh giá Self-Assessed Grade trong README.md, xuất git_commit_log.txt và xuất bản PDF cho các file Markdown chính.
+
+Đã ghi log Lượt 19 vào prompt_log.md và chưa commit theo yêu cầu.
+```
