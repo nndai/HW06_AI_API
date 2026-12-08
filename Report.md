@@ -33,14 +33,23 @@
 - **Tổng số test case chốt cho FR-01:** **46 test case** (để trống cột Kết quả thực tế chờ chạy trên Postman). Chi tiết tại [FR01_register_testcases.md](./testcases/FR01_register_testcases.md).
 
 ### 2.5. Thực thi & Kết quả Newman (Bước 4 — Execute)
-- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-01`:
-  - Collection (55 requests phủ đủ 46 TC chốt + folder Data-Driven CSV): [FR01_Register.postman_collection.json](./postman/FR01_Register.postman_collection.json)
-  - Environment local (`http://localhost:3000`, biến `studentId`): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+- Tài nguyên thực thi:
+  - Collection: [FR01_Register.postman_collection.json](./postman/FR01_Register.postman_collection.json)
+  - Environment local (`http://localhost:3000`, `studentId`): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
   - Dữ liệu Data-Driven CSV (10 dòng biên): [fr01_register_bva.csv](./postman/fr01_register_bva.csv)
-- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật bảng kết quả + báo cáo HTML.)*
+- Kết quả chạy **Full Suite** ([newman_fr01_full.html](./reports/newman_fr01_full.html)):
+  - Thực thi **46 test case chốt** (56 requests tổng cộng, 370 assertions, 49 failed assertions, thời gian chạy `5.2s`, trung bình `10ms/request`).
+  - Kết quả theo test case: **10 Đạt (Passed)** (`TC01`–`TC06`, `TC22`, `TC23`, `TC35`, `TC38`) | **36 Lỗi (Failed)**.
+- Kết quả chạy **Data-Driven CSV 10 dòng biên** ([newman_fr01_datadriven.html](./reports/newman_fr01_datadriven.html)):
+  - `10` iterations, `40` assertions, **4/10 dòng Đạt** (`DD01`–`DD04`), **6/10 dòng Lỗi** (`DD05`–`DD10`), thời gian chạy `1003ms` (trung bình `14ms/request`).
 
 ### 2.6. Lỗi phát hiện (Bước 5 — Bugs)
-*(Xem chi tiết tại `Bug_Report.md`)*
+- Đã tổng hợp toàn bộ kết quả lỗi của API 1 thành **5 nhóm nguyên nhân gốc (root causes)** tại [Bug_Report.md](./Bug_Report.md):
+  1. **`BUG-FR01-01` (Critical — `SEC-01`):** Lưu mật khẩu dạng plaintext và rò rỉ trực tiếp trong phản hồi `/api/login` và `/api/users/me` *(tự mở rộng phát hiện)*.
+  2. **`BUG-FR01-02` (High — `FR-01`):** Hoàn toàn thiếu input validation trên `POST /api/register` (thiếu trường, rỗng/null, sai email, mật khẩu yếu, sai kiểu dữ liệu).
+  3. **`BUG-FR01-03` (High — `FR-01`):** Không kiểm tra trùng lặp Email và thiếu ràng buộc `UNIQUE` (tuần tự, khác hoa/thường và song song `TC46`).
+  4. **`BUG-FR01-04` (High — `SEC-04`):** Chấp nhận và lưu trực tiếp payload Stored XSS (`<script>`) trong trường `name` *(tự mở rộng phát hiện)*.
+  5. **`BUG-FR01-05` (Medium):** Thiếu xử lý `Content-Type` (`text/plain` → `500`) và Malformed JSON (`400` trả HTML stack trace) *(tự mở rộng phát hiện)*.
 
 ---
 

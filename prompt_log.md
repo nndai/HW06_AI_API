@@ -158,3 +158,35 @@ giờ qua bước thực thi cho api đăng ký tài khoản, dựa trên bảng
 
 Đã cập nhật Report.md, ghi log Lượt 4 vào prompt_log.md và commit bộ file Postman/CSV cho FR-01.
 ```
+
+
+## Lượt 5
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 17:59:30 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi đã chạy xong, dựa trên 2 file báo cáo newman html của api đăng ký vừa chạy xong, hãy điền đầy đủ kết quả thực tế đạt hay lỗi vào bảng test case trong file fr01 register testcases, thêm bảng tóm tắt kết quả chạy 10 dòng csv data driven, và gom các lỗi thực tế thành 5 nhóm nguyên nhân gốc để viết hoàn chỉnh phần api 1 trong file bug report giúp tôi
+```
+
+### Output
+
+```text
+Đã trích xuất chính xác toàn bộ kết quả thực thi từ 2 báo cáo Newman HTML (reports/newman_fr01_full.html và reports/newman_fr01_datadriven.html) và cập nhật hoàn chỉnh các tài liệu API 1 (FR-01):
+
+1. Cập nhật testcases/FR01_register_testcases.md:
+- Điền đầy đủ cột Kết quả thực tế (Đạt/Lỗi + mã HTTP + ID/lỗi chi tiết) cho cả 46 test case chốt (TC01–TC46): 10 Đạt (TC01–TC06, TC22, TC23, TC35, TC38) và 36 Lỗi.
+- Thêm mục 4 — Bảng tóm tắt kết quả chạy 10 dòng CSV Data-Driven (DD01–DD10): 4/10 Đạt (DD01–DD04), 6/10 Lỗi (DD05–DD10), tổng 40 assertions (34 pass, 6 fail), 1003ms, trung bình 14ms/request.
+
+2. Hoàn thiện phần API 1 trong Bug_Report.md (gom thành 5 nhóm nguyên nhân gốc):
+- BUG-FR01-01 (Critical, SEC-01): Lưu mật khẩu plaintext và rò rỉ trực tiếp trong phản hồi /api/login và /api/users/me (TC32, TC33, TC37, TC45).
+- BUG-FR01-02 (High, FR-01): Thiếu hoàn toàn validation đầu vào trên POST /api/register (TC07–TC21, TC24–TC28, TC34, TC36, TC42–TC44, DD05–DD09).
+- BUG-FR01-03 (High, FR-01): Không kiểm tra trùng lặp Email và thiếu ràng buộc UNIQUE cho cả tuần tự, khác hoa/thường và song song (TC29–TC31, TC46, DD10).
+- BUG-FR01-04 (High, SEC-04): Chấp nhận & lưu trữ nguyên văn payload Stored XSS (<script>) trong trường name (TC39).
+- BUG-FR01-05 (Medium): Thiếu xử lý Content-Type (text/plain -> 500 TypeError) và Malformed JSON (400 trả HTML stack trace SyntaxError) (TC40, TC41).
+
+3. Đồng bộ số liệu vào Report.md, README.md, ghi log Lượt 5 vào prompt_log.md và commit bước Execute & Bug Report cho API 1.
+```
