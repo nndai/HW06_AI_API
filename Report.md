@@ -114,7 +114,7 @@
   - Ghi nhận `imageUrl` sai định dạng (`TC25`) là **khoảng trống yêu cầu (requirement gap)**, không ép trả `400` mà kỳ vọng `200`.
   - Tách riêng các TC gộp `null` và sai kiểu dữ liệu (`TC12a/b`, `TC19a/b`, `TC24a/b` → **39 TC sạch** sau Audit).
   - Bổ sung kiểm tra kiểu số (`typeof price === 'number'`) cho trường `price` khi gọi `GET /api/products/:id` ở `TC34`.
-- **Mở rộng (Bước 3 — Extend):** *(Chưa thực hiện)*
+- **Mở rộng (Bước 3 — Extend: +10 TC):** Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) kèm lý do AI bỏ sót: user thường tạo SP rồi kiểm chứng trên `GET /api/products` (`TC37`), không token kèm `"role": "admin"` trong body (`TC38`), tạo & đọc lại 2 SP liên tiếp kiểm tra kiểu số `price` tránh lỗi chẵn/lẻ (`TC39`), tạo với `category_id` không tồn tại rồi đối chiếu `GET /api/categories` & `GET /api/products` (`TC40`), body rỗng `{}` (`TC41`), `price` dạng chuỗi `"100000"` (`TC42`), thiếu `Content-Type: application/json` (`TC43`), JSON lỗi cú pháp (`TC44`), `price` thập phân `0.5` & cực lớn `999,999,999,999,999` (`TC45`), và user thường gọi `PUT`/`DELETE /api/products/:id` kiểm tra phân quyền toàn cụm CRUD (`TC46`). **Tổng số test case chốt cho FR-15: 49 TC** (39 TC sau Audit + 10 TC Mở rộng). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
 
 ### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*

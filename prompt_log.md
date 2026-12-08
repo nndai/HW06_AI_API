@@ -454,3 +454,34 @@ tôi vừa đọc kỹ lại 36 test case trong file fr15 product testcases, b�
 
 Vẫn để trống cột Kết quả thực tế chờ chạy Postman. Đã ghi log Lượt 13 vào prompt_log.md và commit bước Audit cho FR-15.
 ```
+
+
+## Lượt 14
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 21:12:15 (UTC+07:00)
+
+### Prompt
+
+```text
+xong phần sửa rồi thì bạn thêm giúp tôi đúng 10 test case mở rộng đúng phạm vi api thêm sản phẩm mới vào cuối file fr15 product testcases kèm cột lý do ai bỏ sót, gồm dùng token người dùng thường tạo sản phẩm rồi gọi danh sách xác nhận đã tạo thành công, không token kèm gửi thừa trường quyền admin trong body, tạo hai sản phẩm liên tiếp rồi đọc lại cả hai để kiểm tra kiểu dữ liệu số của trường giá tránh lỗi chẵn lẻ, tạo với mã danh mục không tồn tại rồi đối chiếu danh sách danh mục, gửi body rỗng hoàn toàn, gửi giá dạng chuỗi số, thiếu header content type, gửi json lỗi cú pháp, giá số thập phân hoặc cực lớn, và dùng token người dùng thường gọi sửa hoặc xóa sản phẩm vừa tạo để kiểm tra phân quyền toàn bộ cụm quản lý sản phẩm, vẫn để trống cột kết quả thực tế chờ tôi chạy thật
+```
+
+### Output
+
+```text
+Đã bổ sung đúng 10 test case mở rộng (TC37–TC46) kèm cột Lý do AI bỏ sót vào cuối testcases/FR15_product_testcases.md (nâng tổng số TC chốt của FR-15 lên 49 TC = 39 TC sau Audit + 10 TC Mở rộng), để trống cột Kết quả thực tế chờ chạy Postman:
+- TC37: Dùng token user thường tạo sản phẩm rồi gọi GET /api/products xác nhận không chèn được sản phẩm trái phép (403).
+- TC38: Không token kèm gửi thừa "role": "admin" trong body (401).
+- TC39: Tạo 2 sản phẩm liên tiếp rồi gọi GET /api/products/:id đọc lại cả 2 kiểm tra typeof price === 'number' (tránh lỗi chẵn/lẻ).
+- TC40: Tạo với category_id = 99999 không tồn tại rồi đối chiếu GET /api/categories và GET /api/products (400).
+- TC41: Gửi body JSON rỗng hoàn toàn {} (400).
+- TC42: Gửi price dạng chuỗi số "100000" (400).
+- TC43: Thiếu header Content-Type: application/json (gửi text/plain -> 400 JSON, không 500 HTML).
+- TC44: Gửi body JSON lỗi cú pháp (malformed JSON -> 400 JSON, không HTML stack trace).
+- TC45: Giá số thập phân 0.5 và giá cực lớn 999,999,999,999,999.
+- TC46: Dùng token user thường gọi PUT /api/products/:id và DELETE /api/products/:id trên sản phẩm Admin vừa tạo (403 cả 2 để kiểm tra phân quyền toàn cụm CRUD).
+
+Đã đồng bộ Report.md, README.md, ghi log Lượt 14 vào prompt_log.md và commit bước Extend cho FR-15.
+```
