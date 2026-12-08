@@ -161,3 +161,30 @@
 ## 8. Phụ lục: Báo cáo Kiểm toán AI & Phê bình AI
 - Tuyên bố & Nhật ký AI: xem `AI_Audit_Report.md` và `prompt_log.md`.
 - Bài phê bình AI (200–300 từ): xem `AI_Critique.md`.
+
+---
+
+## 9. Bug Tracking trên GitHub Issues
+- Toàn bộ **17 bug** (nguyên nhân gốc) đã được tạo thành GitHub Issue, mỗi issue có label `bug` + mức độ, đầy đủ bước tái hiện / kết quả mong đợi / hướng khắc phục và **ảnh bằng chứng 1920×1080** chụp từ Newman Report: https://github.com/nndai/HW06_AI_API/issues?q=is%3Aissue
+
+| # | Bug ID | GitHub Issue |
+| :---: | :--- | :--- |
+| 1 | BUG-FR01-01 | [#1](https://github.com/nndai/HW06_AI_API/issues/1) |
+| 2 | BUG-FR01-02 | [#2](https://github.com/nndai/HW06_AI_API/issues/2) |
+| 3 | BUG-FR01-03 | [#3](https://github.com/nndai/HW06_AI_API/issues/3) |
+| 4 | BUG-FR01-04 | [#4](https://github.com/nndai/HW06_AI_API/issues/4) |
+| 5 | BUG-FR01-05 | [#5](https://github.com/nndai/HW06_AI_API/issues/5) |
+| 6 | BUG-FR09-01 | [#6](https://github.com/nndai/HW06_AI_API/issues/6) |
+| 7 | BUG-FR09-02 | [#7](https://github.com/nndai/HW06_AI_API/issues/7) |
+| 8 | BUG-FR09-03 | [#8](https://github.com/nndai/HW06_AI_API/issues/8) |
+| 9 | BUG-FR09-04 | [#9](https://github.com/nndai/HW06_AI_API/issues/9) |
+| 10 | BUG-FR09-05 | [#10](https://github.com/nndai/HW06_AI_API/issues/10) |
+| 11 | BUG-FR09-06 | [#11](https://github.com/nndai/HW06_AI_API/issues/11) |
+| 12 | BUG-FR09-07 | [#12](https://github.com/nndai/HW06_AI_API/issues/12) |
+| 13 | BUG-FR15-01 | [#13](https://github.com/nndai/HW06_AI_API/issues/13) |
+| 14 | BUG-FR15-02 | [#14](https://github.com/nndai/HW06_AI_API/issues/14) |
+| 15 | BUG-FR15-03 | [#15](https://github.com/nndai/HW06_AI_API/issues/15) |
+| 16 | BUG-FR15-04 | [#16](https://github.com/nndai/HW06_AI_API/issues/16) |
+| 17 | BUG-FR15-05 | [#17](https://github.com/nndai/HW06_AI_API/issues/17) |
+
+![Danh sách 17 GitHub Issues](./screenshots/github_issues.png)
