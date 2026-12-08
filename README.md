@@ -32,8 +32,8 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **API 1 — FR-01** | `POST /api/register` | 36 | 10 | 46 | 10 | 36 | 5 |
 | **API 2 — FR-09** | `POST /api/apply-coupon` | 36 | 11 | 47 | 21 | 26 | 7 |
-| **API 3 — FR-15** | `POST /api/products` | 39 *(36 gốc tách a/b)* | 10 | 0 | 0 | 0 | 0 |
-| **Tổng cộng (3 API)** | | **111** | **31** | **93** | **31** | **62** | **12** |
+| **API 3 — FR-15** | `POST /api/products` | 39 *(36 gốc tách a/b)* | 11 | 0 | 0 | 0 | 0 |
+| **Tổng cộng (3 API)** | | **111** | **32** | **93** | **31** | **62** | **12** |
 
 *(Bảng này sẽ được cập nhật đầy đủ sau khi hoàn tất kiểm duyệt, mở rộng và thực thi Newman cho cả 3 API.)*
 

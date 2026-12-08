@@ -485,3 +485,29 @@ xong phần sửa rồi thì bạn thêm giúp tôi đúng 10 test case mở r�
 
 Đã đồng bộ Report.md, README.md, ghi log Lượt 14 vào prompt_log.md và commit bước Extend cho FR-15.
 ```
+
+
+## Lượt 15
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 21:37:15 (UTC+07:00)
+
+### Prompt
+
+```text
+sửa giúp tôi 5 chỗ nhỏ trong file fr15 product testcases, giả định số 3 chỉ áp dụng cho lệnh thêm sản phẩm không nói chung cho api tìm kiếm, tc45 chốt mã 200 và tách kiểm tra giá trị với kiểu số, tc34 ghi chú thêm phụ thuộc id chẵn lẻ, tách tc46 thành tc46 sửa và tc47 xóa sản phẩm, và bước xác minh của tc37 với tc40 đổi sang gọi danh sách sản phẩm không dùng tìm kiếm rồi tự lọc
+```
+
+### Output
+
+```text
+Đã cập nhật đủ 5 điểm chỉnh sửa trong testcases/FR15_product_testcases.md (nâng tổng số TC chốt cho FR-15 lên 50 TC = 39 TC sau Audit + 11 TC Mở rộng) và đồng bộ Report.md, README.md:
+1. Giả định số 3: thu hẹp phạm vi chỉ áp dụng cho lệnh thêm sản phẩm POST /api/products, không suy rộng cho API tìm kiếm GET /api/products?search=...
+2. TC45: chốt duy nhất mã 200 và tách rõ 2 assertion (1) kiểm tra giá trị (0.5 và 999999999999999) và (2) kiểm tra kiểu số (typeof price === 'number').
+3. TC34: thêm ghi chú kết quả kiểm tra kiểu số có thể phụ thuộc vào id chẵn/lẻ (xem thêm TC39).
+4. Tách TC46 cũ thành 2 TC độc lập: TC46 (user thường gọi PUT /api/products/:id -> 403) và TC47 (user thường gọi DELETE /api/products/:id -> 403).
+5. Bước xác minh của TC37 và TC40: đổi sang gọi GET /api/products (không dùng ?search=) rồi tự lọc theo tên sản phẩm ở phía test script.
+
+Đã ghi log Lượt 15 vào prompt_log.md và commit vòng rà soát thứ 2 cho FR-15.
+```

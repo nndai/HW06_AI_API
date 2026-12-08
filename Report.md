@@ -113,8 +113,9 @@
   - Đổi kỳ vọng các TC XSS (`TC30`–`TC32`) và SQLi (`TC33`) ở tầng API sang **`200 OK`** lưu nguyên văn an toàn (XSS xử lý escape ở tầng hiển thị UI theo `SEC-04`, SQL dùng parameterized query theo `SEC-05`).
   - Ghi nhận `imageUrl` sai định dạng (`TC25`) là **khoảng trống yêu cầu (requirement gap)**, không ép trả `400` mà kỳ vọng `200`.
   - Tách riêng các TC gộp `null` và sai kiểu dữ liệu (`TC12a/b`, `TC19a/b`, `TC24a/b` → **39 TC sạch** sau Audit).
-  - Bổ sung kiểm tra kiểu số (`typeof price === 'number'`) cho trường `price` khi gọi `GET /api/products/:id` ở `TC34`.
-- **Mở rộng (Bước 3 — Extend: +10 TC):** Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) kèm lý do AI bỏ sót: user thường tạo SP rồi kiểm chứng trên `GET /api/products` (`TC37`), không token kèm `"role": "admin"` trong body (`TC38`), tạo & đọc lại 2 SP liên tiếp kiểm tra kiểu số `price` tránh lỗi chẵn/lẻ (`TC39`), tạo với `category_id` không tồn tại rồi đối chiếu `GET /api/categories` & `GET /api/products` (`TC40`), body rỗng `{}` (`TC41`), `price` dạng chuỗi `"100000"` (`TC42`), thiếu `Content-Type: application/json` (`TC43`), JSON lỗi cú pháp (`TC44`), `price` thập phân `0.5` & cực lớn `999,999,999,999,999` (`TC45`), và user thường gọi `PUT`/`DELETE /api/products/:id` kiểm tra phân quyền toàn cụm CRUD (`TC46`). **Tổng số test case chốt cho FR-15: 49 TC** (39 TC sau Audit + 10 TC Mở rộng). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
+  - Bổ sung kiểm tra kiểu số (`typeof price === 'number'`) cho trường `price` khi gọi `GET /api/products/:id` ở `TC34` *(kèm ghi chú có thể phụ thuộc `id` chẵn/lẻ)*.
+  - *Rà soát bổ sung vòng 2 (5 điểm):* thu hẹp Giả định số 3 chỉ áp dụng cho `POST /api/products` (không suy rộng cho `GET /api/products?search=`); chốt mã `200` và tách assertion giá trị vs kiểu số cho `TC45`; đổi bước xác minh `TC37` & `TC40` sang gọi `GET /api/products` (không dùng `?search=`) rồi tự lọc; tách `TC46` thành `TC46` (`PUT`) và `TC47` (`DELETE`).
+- **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-15: 50 TC** (39 TC sau Audit + 11 TC Mở rộng). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
 
 ### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
