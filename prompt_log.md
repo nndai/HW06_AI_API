@@ -190,3 +190,39 @@ tôi đã chạy xong, dựa trên 2 file báo cáo newman html của api đăng
 
 3. Đồng bộ số liệu vào Report.md, README.md, ghi log Lượt 5 vào prompt_log.md và commit bước Execute & Bug Report cho API 1.
 ```
+
+
+## Lượt 6
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 18:05:20 (UTC+07:00)
+
+### Prompt
+
+```text
+xong api 1 rồi, giờ qua api 2 là áp dụng mã giảm giá fr09, dựa vào 5 điều kiện và các mã mẫu trong đặc tả, hãy phân tích phân vùng với giá trị biên rồi tạo khoảng 35 test case dạng bảng phủ biên tổng tiền tối thiểu, mã hết hạn, mã bị tắt, dùng quá số lần cho phép, kiểm tra công thức tính tiền giảm và cấu trúc json trả về, sau đó commit hết tất cả các file còn lại
+```
+
+### Output
+
+```text
+Đã hoàn tất Bước 1 (Phân tích EP/BVA & sinh 36 test case) cho API 2 — FR-09 (POST /api/apply-coupon), lưu tại testcases/FR09_coupon_testcases.md và cập nhật Report.md, README.md:
+
+1. Phân tích EP & BVA dựa trên 5 điều kiện (C1–C5) và 4 mã mẫu (SAVE10, BIGBUY, VIP100, EXPIRED):
+- code (C1, C2): mã hợp lệ đang bật & còn hạn vs không tồn tại/đã xóa, bị tắt is_active=0, hết hạn (EXPIRED 2020-01-01, hết hạn hôm qua), rỗng/khoảng trắng/sai hoa-thường/SQLi.
+- total_amount (C3): biên <=0 (-100k, 0), biên dưới - 1 (299,999 cho SAVE10/VIP100; 499,999 cho BIGBUY), đúng biên == min (300,000; 500,000), biên trên + 1 (300,001), số lẻ (333,333), giá trị lớn (10,000,000), thiếu/sai kiểu.
+- Authorization & user_id (C4, C5, IDOR): JWT hợp lệ chưa hết lượt (1/1 SAVE10, 1/2 & 2/2 VIP100), vượt biên lượt (lần 2 SAVE10, lần 3 VIP100), user khác vẫn dùng được, thiếu JWT / JWT sai, IDOR gửi user_id của user khác.
+
+2. Bộ 36 test case (TC01–TC36) phủ đủ 8 nhóm:
+- Hợp lệ & công thức tính tiền giảm (percent/fixed): TC01–TC07 (7 TC)
+- Giá trị biên ngưỡng tổng tiền tối thiểu (C3): TC08–TC15 (8 TC)
+- Mã tồn tại & trạng thái is_active (C1): TC16–TC19 (4 TC)
+- Mã hết hạn sử dụng (C2): TC20–TC22 (3 TC)
+- Giới hạn số lần dùng / user (C5): TC23–TC26 (4 TC)
+- Xác thực & bảo mật (C4, SEC-02, SEC-05, IDOR): TC27–TC31 (5 TC)
+- Thiếu trường & sai kiểu dữ liệu: TC32–TC34 (3 TC)
+- Kiểm tra cấu trúc JSON trả về (Schema Validation): TC35–TC36 (2 TC)
+
+Đã ghi log Lượt 6 vào prompt_log.md và commit toàn bộ các file còn lại trong kho lưu trữ.
+```

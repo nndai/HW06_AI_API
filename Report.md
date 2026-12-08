@@ -54,6 +54,18 @@
 ---
 
 ## 3. API 2 — Áp dụng mã giảm giá (`FR-09` — `POST /api/apply-coupon`)
+
+### 3.1. Phân tích đặc tả, 5 điều kiện (C1–C5), EP & BVA
+- Đã hoàn tất phân tích 5 điều kiện bắt buộc (`C1` mã tồn tại/`is_active`, `C2` hạn sử dụng, `C3` ngưỡng `total_amount >= min_order_amount`, `C4` JWT hợp lệ, `C5` số lần dùng `< max_uses_per_user`), 4 mã mẫu (`SAVE10`, `BIGBUY`, `VIP100`, `EXPIRED`) và công thức tính giảm giá (`percent`/`fixed`). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
+
+### 3.2. Bộ test case do AI sinh (Bước 1 — Generate)
+- Đã sinh **36 test case** (`TC01`–`TC36`) chia thành 8 nhóm: Hợp lệ & công thức tính tiền giảm (7), Biên tổng tiền tối thiểu C3 (8), Mã tồn tại & trạng thái `is_active` C1 (4), Hạn sử dụng C2 (3), Giới hạn số lần dùng C5 (4), Xác thực & bảo mật C4/IDOR/SQLi (5), Thiếu trường & sai kiểu dữ liệu (3), Kiểm tra cấu trúc JSON trả về (2).
+- Chi tiết bảng test case đầy đủ tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
+
+### 3.3. Kiểm duyệt (Bước 2 — Audit) & Mở rộng (Bước 3 — Extend)
+*(Chưa thực hiện)*
+
+### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
 
 ---

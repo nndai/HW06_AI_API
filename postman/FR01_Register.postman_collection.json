@@ -2067,10 +2067,10 @@
                   "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
                   "    const data = pm.response.json();",
                   "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.environment.set('userToken', data.token);",
                   "    pm.expect(data).to.have.property('user').that.is.an('object');",
                   "    pm.expect(data.user.role).to.eql('user');",
                   "    pm.expect(data.user).to.not.have.property('password');",
-                  "    pm.environment.set('userToken', data.token);",
                   "});",
                   "pm.test('Response body does not echo raw password', function () {",
                   "    pm.expect(pm.response.text()).to.not.include('Password123!');",
@@ -2182,10 +2182,10 @@
                   "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
                   "    const data = pm.response.json();",
                   "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.environment.set('userToken', data.token);",
                   "    pm.expect(data).to.have.property('user').that.is.an('object');",
                   "    pm.expect(data.user.role).to.eql('user');",
                   "    pm.expect(data.user).to.not.have.property('password');",
-                  "    pm.environment.set('userToken', data.token);",
                   "});",
                   "pm.test('Response body does not echo raw password', function () {",
                   "    pm.expect(pm.response.text()).to.not.include('Password123!');",
@@ -2551,10 +2551,10 @@
                   "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
                   "    const data = pm.response.json();",
                   "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.environment.set('userToken', data.token);",
                   "    pm.expect(data).to.have.property('user').that.is.an('object');",
                   "    pm.expect(data.user.role).to.eql('user');",
                   "    pm.expect(data.user).to.not.have.property('password');",
-                  "    pm.environment.set('userToken', data.token);",
                   "});",
                   "pm.test('Response body does not echo raw password', function () {",
                   "    pm.expect(pm.response.text()).to.not.include('Password123!');",
@@ -2695,7 +2695,7 @@
           "response": []
         },
         {
-          "name": "TC39a - Stored XSS payload trong trường name (SEC-04)",
+          "name": "TC39 - Stored XSS payload trong trường name (SEC-04)",
           "event": [
             {
               "listen": "test",
@@ -3125,10 +3125,10 @@
                   "pm.test('Login returns JWT token and user with role=user (no password leak)', function () {",
                   "    const data = pm.response.json();",
                   "    pm.expect(data).to.have.property('token').that.is.a('string').and.not.empty;",
+                  "    pm.environment.set('userToken', data.token);",
                   "    pm.expect(data).to.have.property('user').that.is.an('object');",
                   "    pm.expect(data.user.role).to.eql('user');",
                   "    pm.expect(data.user).to.not.have.property('password');",
-                  "    pm.environment.set('userToken', data.token);",
                   "});",
                   "pm.test('Response body does not echo raw password', function () {",
                   "    pm.expect(pm.response.text()).to.not.include('Password123!');",
@@ -3230,7 +3230,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Bắn 1 request song song cùng email ngay trước request chính để tạo race condition",
+                  "// Reset trạng thái lần chạy trước và bắn 1 request song song cùng email để kiểm tra race condition",
+                  "pm.environment.set('tc46ParallelStatus', '');",
                   "const baseUrl = pm.environment.get('baseUrl');",
                   "const runId = pm.environment.get('runId');",
                   "const studentId = pm.environment.get('studentId') || 'MISSING_STUDENT_ID';",
@@ -3267,10 +3268,9 @@
                   "    const parallelCode = Number(pm.environment.get('tc46ParallelStatus') || 0);",
                   "    const mainCode = pm.response.code;",
                   "    pm.expect(mainCode).to.not.eql(500);",
-                  "    if (parallelCode > 0) {",
-                  "        const pair = [mainCode, parallelCode].sort();",
-                  "        pm.expect(pair).to.eql([200, 409]);",
-                  "    }",
+                  "    pm.expect(parallelCode, 'Parallel request must return an HTTP status code').to.be.above(0);",
+                  "    const pair = [mainCode, parallelCode].sort((a, b) => a - b);",
+                  "    pm.expect(pair).to.eql([200, 409]);",
                   "});"
                 ]
               }
