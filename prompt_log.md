@@ -641,3 +641,26 @@ kiểm tra các ảnh bug tôi mới chụp, xem report còn thiếu gì sửa l
 
 Đã ghi log Lượt 19 vào prompt_log.md và chưa commit theo yêu cầu.
 ```
+
+
+## Lượt 20
+
+Tool: Antigravity
+
+Thời gian: 09/12/2026 02:15:36 (UTC+07:00)
+
+### Prompt
+
+```text
+xem các ảnh chụp về cicd, xem báo cáo, hoàn thiện phần cicd này theo báo cáo cicd hiện tại
+```
+
+### Output
+
+```text
+Đã kiểm tra 4 ảnh CI/CD (screenshots/cicd/*.png) đối chiếu CICD_Report.md, workflow api-tests.yml, CI_API_Gate.postman_collection.json và git log:
+- Run #4 (commit 1cf19e2, Success, 31s, artifact 204 KB): gate 5 request/10 test-script/15 assertion pass — khớp báo cáo (đã sửa trước đó từ 18 -> 15).
+- Run #3 (commit d61c37e, Failure, 32s, exit code 1, artifact 205 KB): 6 request/18 assertion/1 failed "expected -4500000 to deeply equal 50000" (BUG-FR09-01) — khớp báo cáo.
+- 5 hash commit, 5 URL workflow run và 4 đường dẫn ảnh đều tồn tại/nhất quán; tên các step trong ảnh khớp api-tests.yml.
+Đã hoàn thiện Report.md Mục 6: nhúng thêm ảnh run_passing_steps.png và run_failing_newman_log.png, ghi số liệu từng run. Chưa commit.
+```

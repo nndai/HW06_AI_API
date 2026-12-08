@@ -181,16 +181,20 @@
 
 | Mẫu | Commit | Workflow Run | Kết quả |
 | :--- | :--- | :---: | :--- |
-| **All-Passing** | [`1cf19e2`](https://github.com/nndai/HW06_AI_API/commit/1cf19e2) | [Run #4](https://github.com/nndai/HW06_AI_API/actions/runs/48136654563) | ✅ Success — 18/18 assertion pass, artifact 204 KB |
+| **All-Passing** | [`1cf19e2`](https://github.com/nndai/HW06_AI_API/commit/1cf19e2) | [Run #4](https://github.com/nndai/HW06_AI_API/actions/runs/48136654563) | ✅ Success — 15/15 assertion pass, artifact 204 KB |
 | **1 Test Case Failing** | [`d61c37e`](https://github.com/nndai/HW06_AI_API/commit/d61c37e) | [Run #3](https://github.com/nndai/HW06_AI_API/actions/runs/48134482891) | ❌ Failure — đúng 1 assertion fail (`SAVE10`: `expected -4500000 to deeply equal 50000` → bug [#6](https://github.com/nndai/HW06_AI_API/issues/6)) |
 
-**Run #4 — All Passing ✅**
+**Run #4 — All Passing ✅** (5 request · 10 test-script · 15/15 assertion pass · 31s · artifact `newman-html-reports` 204 KB)
 
 ![CI/CD Run #4 — Success](screenshots/cicd/run_passing_summary.png)
 
-**Run #3 — 1 test case failing ❌**
+![CI/CD Run #4 — toàn bộ step xanh (checkout → clone SUT → start backend → Newman gate → full suites → upload artifact)](screenshots/cicd/run_passing_steps.png)
+
+**Run #3 — 1 test case failing ❌** (thêm `CI-06`: 6 request · 18 assertion · 1 failed · `exit code 1` · artifact 205 KB vẫn được upload)
 
 ![CI/CD Run #3 — Failure](screenshots/cicd/run_failing_full.png)
+
+![CI/CD Run #3 — Log Newman: expected -4500000 to deeply equal 50000](screenshots/cicd/run_failing_newman_log.png)
 
 - Chi tiết cấu hình từng bước, log Newman của run đỏ và danh sách artifact: xem [CICD_Report.md](./CICD_Report.md).
 
