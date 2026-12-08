@@ -62,13 +62,19 @@
 - Đã sinh **36 test case** (`TC01`–`TC36`) chia thành 8 nhóm: Hợp lệ & công thức tính tiền giảm (7), Biên tổng tiền tối thiểu C3 (8), Mã tồn tại & trạng thái `is_active` C1 (4), Hạn sử dụng C2 (3), Giới hạn số lần dùng C5 (4), Xác thực & bảo mật C4/IDOR/SQLi (5), Thiếu trường & sai kiểu dữ liệu (3), Kiểm tra cấu trúc JSON trả về (2).
 - Chi tiết bảng test case đầy đủ tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
-### 3.3. Kiểm duyệt (Bước 2 — Audit) & Mở rộng (Bước 3 — Extend)
-- **Kết quả kiểm duyệt 36 test case gốc:** **24 `VALID`**, **12 `INCOMPLETE`** (`TC04`, `TC06`–`TC07`, `TC10`, `TC16`–`TC18`, `TC28`–`TC31`, `TC34`), **0 `INVALID`**.
-- **Các chỉnh sửa & giả định đã chốt:**
-  - Giả định mã giảm giá **phân biệt hoa/thường** và số tiền giảm theo phần trăm được **làm tròn xuống (`Math.floor`)** (`TC04`, `TC10`).
-  - Chốt đúng một mã HTTP duy nhất: **`404`** (mã không tồn tại `TC16`, sai hoa/thường `TC06`, có khoảng trắng `TC07`, đã xóa `TC18`, SQLi `TC30`); **`401`** (thiếu/sai token `TC27`–`TC28` theo C4); **`400`** (sai `user_id` `TC29`, thiếu `user_id` `TC31`, dùng quá lượt `TC23`/`TC25`).
-  - Ghi chú tiền điều kiện cho `TC17` (`is_active = 0` không tạo/tắt được qua API Admin).
-- **Mở rộng (Bước 3 — Extend: +10 TC):** Đã bổ sung **10 test case mở rộng** (`TC37`–`TC46`) kèm lý do AI bỏ sót: mã `0%` (`TC37`), mã `50%` (`TC38`), mã `fixed > total_amount` (`TC39`), thiếu đồng thời token và `user_id` (`TC40`), `user_id = 0` kiểm tra bypass C5 (`TC41`), IDOR 2 chiều mượn lượt & chặn oan (`TC42`–`TC43`), `EXPIRED` đúng biên ngưỡng `100,000` (`TC44`), `expired_at` sai định dạng chữ cái (`TC45`), và thiếu `Content-Type: application/json` kèm `total_amount` dạng chuỗi (`TC46`). **Tổng số test case chốt cho FR-09: 46 TC.** Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
+### 3.3. Kiểm duyệt (Bước 2 — Human Review / Audit) & Mở rộng (Bước 3 — Extend)
+- **Kết quả kiểm duyệt 36 test case gốc (sau 2 vòng Human Review):** **19 `VALID`**, **17 `INCOMPLETE`**, **0 `INVALID`**.
+- **Các chỉnh sửa & giả định đã chốt qua 2 vòng Human Review:**
+  - *Vòng 1:* Chốt giả định mã giảm giá **phân biệt hoa/thường**, làm tròn xuống (`Math.floor`) ở `TC04` & `TC10`; chốt mã HTTP duy nhất `404` (`TC06`–`TC07`, `TC16`, `TC18`, `TC30`), `401` (`TC27`–`TC28`), `400` (`TC23`, `TC25`, `TC29`, `TC31`, `TC34`); ghi chú `TC17` (`is_active = 0`) không tạo/tắt được qua API Admin.
+  - *Vòng 2 (7 điểm siết chặt bổ sung):*
+    1. `TC44` kiểm tra rõ thông báo lỗi chứa từ `"hết hạn"` / `"expired"` (không chỉ kiểm mã `400`) để tránh pass nhầm sang lỗi ngưỡng tiền.
+    2. Chuyển `TC21` sang nhóm **Tổ hợp ngưỡng & hạn dùng (C2 + C3)** cho đồng nhất với `TC44`.
+    3. Chốt mã **`404`** cho `TC17` (`is_active = 0`) và bổ sung giả định **danh tính lấy từ JWT Token, không tin `user_id` trong body**.
+    4. Ghi rõ điều kiện tiên quyết ở `TC29`: **User B chưa từng dùng mã `SAVE10`**.
+    5. Bổ sung bước chuẩn bị gọi API ghi nhận lượt dùng (`coupon_usage`) cho nhóm test hết lượt & IDOR (`TC23`–`TC26`, `TC42`–`TC43`).
+    6. Tách `TC46` thành 2 test case độc lập: `TC46` (thiếu `Content-Type: application/json`) và `TC47` (gửi `total_amount` dạng chuỗi `"500000"`) để không gộp hai lỗi.
+    7. Chốt duy nhất mã **`200`** kèm `discount_amount === 0` cho `TC37`.
+- **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-09: 47 TC** (để trống cột Kết quả thực tế chờ chạy Postman). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*

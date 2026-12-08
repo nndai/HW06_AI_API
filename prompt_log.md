@@ -290,3 +290,31 @@ xong phần sửa rồi thì bạn thêm giúp tôi 10 test case mở rộng và
 
 Đã đồng bộ Report.md, README.md, ghi log Lượt 8 vào prompt_log.md và commit bước Extend cho FR-09.
 ```
+
+
+## Lượt 9
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 18:56:58 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi vừa rà lại 46 test case trong file fr09 coupon testcases, bạn sửa giúp tôi 7 chỗ sau cho chặt chẽ hơn, thứ nhất ở tc44 phải kiểm tra rõ nội dung lỗi chứa từ hết hạn chứ không chỉ kiểm mã 400 để tránh pass nhầm sang lỗi ngưỡng tiền, thứ hai chuyển tc21 sang nhóm kiểm tra kết hợp ngưỡng và hạn dùng, thứ ba chốt mã 404 cho tc17 và bổ sung vào giả định danh tính lấy từ token jwt không tin user id trong body, thứ tư ở tc29 ghi rõ điều kiện user b chưa từng dùng mã, thứ năm thêm bước gọi api ghi lượt dùng coupon usage vào bước chuẩn bị cho các test case kiểm tra hết lượt và idor như tc23 đến tc26 và tc42 với tc43, thứ sáu tách tc46 thành hai test case riêng là thiếu content type và gửi tổng tiền dạng chuỗi để không bị gộp hai lỗi, và thứ bảy ở tc37 chốt đúng một mã 200 với số tiền giảm bằng 0, vẫn để trống cột kết quả thực tế chờ tôi chạy thật, thêm phân trên vào phân human review trong report
+```
+
+### Output
+
+```text
+Đã cập nhật đầy đủ 7 điểm rà soát vòng 2 cho FR-09 trong testcases/FR09_coupon_testcases.md (tổng 47 TC chốt = 36 TC gốc + 11 TC mở rộng) và bổ sung chi tiết vào phần Human Review của Report.md:
+1. TC44: bổ sung assertion kiểm tra thông báo lỗi phải chứa từ "hết hạn" hoặc "expired" ngoài mã 400.
+2. TC21: chuyển sang nhóm Tổ hợp ngưỡng & hạn dùng (C2 + C3) đồng nhất với TC44.
+3. TC17 & Giả định: chốt mã 404 cho TC17 (is_active = 0) và thêm giả định danh tính lấy từ JWT Token, không tin user_id trong body.
+4. TC29: ghi rõ điều kiện tiên quyết User B chưa từng dùng mã SAVE10.
+5. TC23–TC26, TC42–TC43: thêm bước chuẩn bị gọi API ghi nhận lượt dùng coupon_usage để tái lập độc lập.
+6. Tách TC46 cũ thành 2 TC riêng: TC46 (thiếu Content-Type: application/json) và TC47 (gửi total_amount dạng chuỗi "500000").
+7. TC37: chốt duy nhất mã 200 kèm discount_amount === 0 và final_amount === 500000.
+
+Cột Kết quả thực tế vẫn để trống. Đã cập nhật README.md, ghi log Lượt 9 vào prompt_log.md và commit vòng review thứ 2 cho FR-09.
+```
