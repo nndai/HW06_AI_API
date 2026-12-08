@@ -2,6 +2,8 @@
 
 > Tổng hợp tất cả các lỗi thực sự phát hiện trong quá trình kiểm thử 3 API (`FR-01`, `FR-09`, `FR-15`) trên EShop SUT (`http://localhost:3000`), bao gồm cả các lỗi AI bỏ sót. Mỗi bug được gom theo **nguyên nhân gốc (root cause)** để lập GitHub Issue kèm ảnh chụp màn hình.
 
+> **Ảnh bằng chứng (1920×1080):** mỗi bug bên dưới đã được đính kèm ảnh chụp trực tiếp từ Newman HTML Report (URL `localhost:3000`, Request/Response Body và khối `TEST FAILURES` màu đỏ). Toàn bộ ảnh nằm trong thư mục [`screenshots/issues/`](./screenshots/issues/): `BUG-FR01-01.png` … `BUG-FR15-05.png`.
+
 ## Bảng tổng hợp Bug
 
 | Bug ID | API / FR | Tiêu đề lỗi (Nguyên nhân gốc) | Mức độ (Severity) | Test Case kích hoạt | Nguồn phát hiện | GitHub Issue |
@@ -48,6 +50,8 @@
 - **Hướng khắc phục đề xuất:** Băm mật khẩu bằng `bcrypt.hash()` trong `POST /api/register`, đối chiếu bằng `bcrypt.compare()` trong `POST /api/login`, và chỉ `SELECT` các cột công khai (bỏ `password`) khi trả về client.
 - **Bằng chứng:** Báo cáo [newman_fr01_full.html](./reports/newman_fr01_full.html) (`TC37c`, `TC37d`, `TC45b`, `TC45c`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR01-01](./screenshots/issues/BUG-FR01-01.png)
+
 ---
 
 ### BUG-FR01-02: Thiếu hoàn toàn kiểm tra hợp lệ đầu vào (Input Validation) trên `POST /api/register`
@@ -64,6 +68,8 @@
 - **Kết quả mong đợi (theo SRS `FR-01`):** Trả về **HTTP `400 Bad Request`** kèm JSON thông báo lỗi rõ ràng, không tạo bản ghi mới trong CSDL.
 - **Hướng khắc phục đề xuất:** Bổ sung tầng validation schema (ví dụ `Joi`/`Zod` hoặc kiểm tra kiểu `typeof === 'string'`, trim `name`, regex email chuẩn, regex mật khẩu mạnh `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[^\s]{8,}$`) trước khi `INSERT`.
 - **Bằng chứng:** Báo cáo [newman_fr01_full.html](./reports/newman_fr01_full.html) & [newman_fr01_datadriven.html](./reports/newman_fr01_datadriven.html). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR01-02](./screenshots/issues/BUG-FR01-02.png)
 
 ---
 
@@ -84,6 +90,8 @@
 - **Hướng khắc phục đề xuất:** Chuẩn hóa email về chữ thường (`email.trim().toLowerCase()`), đặt ràng buộc `UNIQUE COLLATE NOCASE` trên cột `users.email` trong SQLite, và bắt mã lỗi `SQLITE_CONSTRAINT` để trả về `409 Conflict`.
 - **Bằng chứng:** Báo cáo [newman_fr01_full.html](./reports/newman_fr01_full.html) (`TC29`–`TC31`, `TC46`) & [newman_fr01_datadriven.html](./reports/newman_fr01_datadriven.html) (`DD10`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR01-03](./screenshots/issues/BUG-FR01-03.png)
+
 ---
 
 ### BUG-FR01-04: Chấp nhận và lưu trữ trực tiếp payload Stored XSS trong trường `name`
@@ -99,6 +107,8 @@
 - **Kết quả mong đợi (theo SRS `SEC-04`):** Từ chối với **HTTP `400 Bad Request`** (hoặc sanitize/escape các thẻ HTML nguy hiểm trước khi lưu) để ngăn chặn Stored XSS khi tên người dùng hiển thị trên trang Hồ sơ hoặc trang Quản lý người dùng của Admin.
 - **Hướng khắc phục đề xuất:** Từ chối hoặc sanitize ký tự `<`, `>`, `"`, `'` trong `name` bằng thư viện chuẩn (ví dụ `validator.escape` / `DOMPurify`) kết hợp escape ở tầng frontend.
 - **Bằng chứng:** Báo cáo [newman_fr01_full.html](./reports/newman_fr01_full.html) (`TC39`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR01-04](./screenshots/issues/BUG-FR01-04.png)
 
 ---
 
@@ -119,6 +129,8 @@
   - `TC41`: Trả về **HTTP `400 Bad Request`** dạng JSON (`{"error": "Invalid JSON payload"}`), không trả trang HTML và không để lộ stack trace máy chủ.
 - **Hướng khắc phục đề xuất:** Kiểm tra `req.body` tồn tại (`const { name, email, password } = req.body || {}`), kiểm tra `req.is('application/json')`, và thêm Express error-handling middleware `(err, req, res, next)` để luôn trả lỗi JSON sạch thay vì HTML stack trace mặc định.
 - **Bằng chứng:** Báo cáo [newman_fr01_full.html](./reports/newman_fr01_full.html) (`TC40`, `TC41`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR01-05](./screenshots/issues/BUG-FR01-05.png)
 
 
 ---
@@ -142,6 +154,8 @@
 - **Hướng khắc phục đề xuất:** Sửa công thức tính nhánh `percent` thành `discount_amount = Math.floor((total_amount * coupon.discount_value) / 100)` và `final_amount = Math.max(0, total_amount - discount_amount)`.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) & [newman_fr09_datadriven.html](./reports/newman_fr09_datadriven.html) (`DD03`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR09-01](./screenshots/issues/BUG-FR09-01.png)
+
 ---
 
 ### BUG-FR09-02: Lỗi sai điều kiện biên (Off-by-one) ở ngưỡng đơn hàng tối thiểu (`<=` thay vì `<`)
@@ -160,6 +174,8 @@
 - **Hướng khắc phục đề xuất:** Đổi điều kiện kiểm tra từ `if (total_amount <= coupon.min_order_amount)` thành `if (total_amount < coupon.min_order_amount)`.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) & [newman_fr09_datadriven.html](./reports/newman_fr09_datadriven.html). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR09-02](./screenshots/issues/BUG-FR09-02.png)
+
 ---
 
 ### BUG-FR09-03: Thiếu hoàn toàn xác thực JWT và lỗ hổng IDOR tin tưởng `user_id` trong body
@@ -176,6 +192,8 @@
 - **Hướng khắc phục đề xuất:** Gắn middleware `authenticateToken` cho route `POST /api/apply-coupon`, lấy `userId = req.user.id` từ token và từ chối nếu client gửi `user_id` không khớp.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC27`–`TC29`, `TC31`, `TC40`–`TC43`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR09-03](./screenshots/issues/BUG-FR09-03.png)
+
 ---
 
 ### BUG-FR09-04: Không giới hạn số lần sử dụng mã giảm giá trên mỗi người dùng (`max_uses_per_user`)
@@ -189,6 +207,8 @@
 - **Kết quả mong đợi (theo SRS `FR-09` C5):** Khi số lần user đã dùng `>= max_uses_per_user`, phải từ chối với **HTTP `400 Bad Request`** và thông báo đã hết lượt sử dụng.
 - **Hướng khắc phục đề xuất:** Ghi nhận lượt dùng vào bảng `coupon_usage` gắn với `req.user.id` & `coupon.id` (hoặc liên kết chặt quy trình checkout–coupon) và kiểm tra `COUNT(*) >= coupon.max_uses_per_user` trước khi cho phép áp dụng.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC23b`, `TC25`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR09-04](./screenshots/issues/BUG-FR09-04.png)
 
 ---
 
@@ -204,6 +224,8 @@
 - **Hướng khắc phục đề xuất:** Kẹp giá trị `discount_amount = Math.min(coupon.discount_value, total_amount)` và `final_amount = Math.max(0, total_amount - discount_amount)`.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC39b`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR09-05](./screenshots/issues/BUG-FR09-05.png)
+
 ---
 
 ### BUG-FR09-06: Bỏ lọt mã có `expired_at` sai định dạng chữ cái (`Invalid Date`)
@@ -217,6 +239,8 @@
 - **Kết quả mong đợi:** Từ chối với **HTTP `400 Bad Request`** (đồng thời validate `expired_at` chuẩn ISO `YYYY-MM-DD` khi tạo mã ở Admin).
 - **Hướng khắc phục đề xuất:** Kiểm tra `Number.isNaN(Date.parse(coupon.expired_at))` và từ chối nếu ngày hết hạn không hợp lệ.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC45b`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR09-06](./screenshots/issues/BUG-FR09-06.png)
 
 ---
 
@@ -233,6 +257,8 @@
 - **Kết quả mong đợi:** Cả hai trường hợp trả **HTTP `400 Bad Request`** dạng JSON sạch, không crash `500` và không lộ HTML stack trace.
 - **Hướng khắc phục đề xuất:** Bảo vệ destructuring `const { code, total_amount, user_id } = req.body || {}`, kiểm tra `typeof total_amount === 'number' && Number.isFinite(total_amount)`, và dùng global JSON error-handling middleware.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC46`, `TC47`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR09-07](./screenshots/issues/BUG-FR09-07.png)
 
 
 ---
@@ -256,6 +282,8 @@
 - **Hướng khắc phục đề xuất:** Gắn middleware `authenticateToken` và `requireAdmin` (`if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin access required' })`) cho cả 3 route `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`.
 - **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC27`–`TC29`, `TC37`–`TC38`, `TC46`–`TC47`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR15-01](./screenshots/issues/BUG-FR15-01.png)
+
 ---
 
 ### BUG-FR15-02: Thiếu hoàn toàn Input Validation cho `name` và `price` trên `POST /api/products`
@@ -271,6 +299,8 @@
 - **Hướng khắc phục đề xuất:** Validate chặt `typeof name === 'string' && name.trim().length >= 1 && name.trim().length <= 255` và `typeof price === 'number' && Number.isFinite(price) && price > 0` trước khi `INSERT`.
 - **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) & [newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR15-02](./screenshots/issues/BUG-FR15-02.png)
+
 ---
 
 ### BUG-FR15-03: Không kiểm tra tồn tại và ràng buộc khóa ngoại của `category_id`
@@ -285,6 +315,8 @@
 - **Kết quả mong đợi (theo SRS `FR-15`):** Danh mục là bắt buộc và phải chọn từ danh sách có sẵn → trả **HTTP `400 Bad Request`** và không tạo bản ghi mồ côi.
 - **Hướng khắc phục đề xuất:** Bật `PRAGMA foreign_keys = ON` trong SQLite, kiểm tra `Number.isInteger(category_id) && category_id > 0` và truy vấn `SELECT id FROM categories WHERE id = ?` trước khi `INSERT`.
 - **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC21`–`TC24b`, `TC40`) & [newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html) (`DD09`–`DD10`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR15-03](./screenshots/issues/BUG-FR15-03.png)
 
 ---
 
@@ -303,6 +335,8 @@
 - **Hướng khắc phục đề xuất:** Loại bỏ logic ép kiểu `String(product.price)` theo điều kiện `id % 2 === 0` trong handler `GET /api/products/:id`, luôn trả về `Number(product.price)`.
 - **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC34b`, `TC39c`–`TC39d`, `TC45b`–`TC45d`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
 
+  ![Ảnh bằng chứng BUG-FR15-04](./screenshots/issues/BUG-FR15-04.png)
+
 ---
 
 ### BUG-FR15-05: Thiếu xử lý `Content-Type: text/plain` (crash `500` HTML) và Malformed JSON (`400` HTML stack trace)
@@ -318,3 +352,5 @@
 - **Kết quả mong đợi:** Cả hai trường hợp trả **HTTP `400 Bad Request`** dạng `application/json` sạch, không crash `500` và không lộ HTML stack trace.
 - **Hướng khắc phục đề xuất:** Bảo vệ destructuring `const { name, price, description, imageUrl, category_id } = req.body || {}` và bổ sung global JSON error-handling middleware cho Express.
 - **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC43`, `TC44`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+  ![Ảnh bằng chứng BUG-FR15-05](./screenshots/issues/BUG-FR15-05.png)
