@@ -543,3 +543,35 @@ xong 50 test case rồi, tạo giúp tôi file postman collection json cho api t
 
 Đã cập nhật Report.md, ghi log Lượt 16 vào prompt_log.md và commit bộ tài nguyên Postman/CSV cho FR-15.
 ```
+
+
+## Lượt 17
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 22:09:41 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi đã chạy xong 2 file báo cáo newman html cho api thêm sản phẩm mới trong thư mục reports, bạn đọc kết quả rồi điền đầy đủ cột kết quả thực tế đạt hay lỗi vào file fr15 product testcases, thêm bảng tóm tắt 10 dòng chạy csv data driven, và gom các lỗi thực tế theo nguyên nhân gốc để viết tiếp phần api 3 vào file bug report giúp tôi
+```
+
+### Output
+
+```text
+Đã trích xuất toàn bộ kết quả thực thi từ 2 báo cáo Newman HTML (reports/newman_fr15_full.html và reports/newman_fr15_datadriven.html) và hoàn thiện phần API 3 (FR-15):
+
+1. Cập nhật testcases/FR15_product_testcases.md:
+- Điền đầy đủ cột Kết quả thực tế cho cả 50 test case chốt (TC01–TC47 kèm TC12a/b, TC19a/b, TC24a/b): 17 Đạt (PASS) và 33 Lỗi (FAIL) (66 requests, 314 assertions, 38 failed assertions).
+- Thêm Mục 5 — Bảng tóm tắt 10 dòng CSV Data-Driven (DD01–DD10): 4/10 dòng Đạt (DD01, DD02, DD05, DD08), 6/10 dòng Lỗi (DD03, DD04, DD06, DD07, DD09, DD10; 40 assertions, 6 failed).
+
+2. Hoàn thiện Phần 3 trong Bug_Report.md (gom thành 5 nhóm nguyên nhân gốc cho API 3):
+- BUG-FR15-01 (Critical, FR-12/SEC-02/SEC-03): Thiếu hoàn toàn xác thực JWT và phân quyền Admin trên cả POST, PUT, DELETE /api/products (TC27–TC29, TC37–TC38, TC46–TC47).
+- BUG-FR15-02 (High, FR-15): Thiếu hoàn toàn validation cho name (<= 255 ký tự) và price (> 0, kiểu số) (TC08–TC12b, TC15–TC19b, TC36, TC41–TC42, DD03–DD04, DD06–DD07).
+- BUG-FR15-03 (High, FR-15): Không kiểm tra tồn tại & ràng buộc khóa ngoại category_id, tạo sản phẩm mồ côi (TC21–TC24b, TC40, DD09–DD10).
+- BUG-FR15-04 (High): Lỗi trả sai kiểu dữ liệu trường price (string thay vì number) trên GET /api/products/:id đối với mọi sản phẩm có id chẵn (TC34 id=42, TC39 id=48, TC45 id=52).
+- BUG-FR15-05 (Medium): Crash 500 trả HTML stack trace khi gửi Content-Type: text/plain (TC43) và trả HTML SyntaxError khi gửi Malformed JSON (TC44).
+
+3. Đồng bộ Report.md, README.md (tổng 3 API: 143 TC thực thi, 48 Đạt, 95 Lỗi, 17 nhóm Bug nguyên nhân gốc), ghi log Lượt 17 vào prompt_log.md và commit bước Execute & Bug Report cho API 3.
+```

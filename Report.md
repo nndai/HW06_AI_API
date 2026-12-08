@@ -118,11 +118,21 @@
 - **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-15: 50 TC** (39 TC sau Audit + 11 TC Mở rộng). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
 
 ### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
-- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-15`:
-  - Collection (10 folders, 66 requests phủ đủ 50 TC chốt + Setup Admin/User thường + Data-Driven CSV): [FR15_CreateProduct.postman_collection.json](./postman/FR15_CreateProduct.postman_collection.json)
-  - Environment local dùng chung (đã bổ sung biến `prodRunId`, `fr15User*`, `tc34ProdId`, `tc39Prod1/2Id`, `tc45Prod1/2Id`, `tc46ProdId`): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+- Tài nguyên thực thi:
+  - Collection: [FR15_CreateProduct.postman_collection.json](./postman/FR15_CreateProduct.postman_collection.json)
+  - Environment dùng chung: [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
   - Dữ liệu Data-Driven CSV (10 dòng biên): [fr15_product_bva.csv](./postman/fr15_product_bva.csv)
-- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật kết quả + Bug Report.)*
+- Kết quả chạy **Full Suite** ([newman_fr15_full.html](./reports/newman_fr15_full.html)):
+  - Thực thi **50 test case chốt** (`66` requests tổng cộng, `314` assertions, `38` failed assertions).
+  - Kết quả theo test case: **17 Đạt (Passed)** | **33 Lỗi (Failed)**.
+- Kết quả chạy **Data-Driven CSV 10 dòng biên** ([newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html)):
+  - `10` iterations, `40` assertions, **4/10 dòng Đạt** (`DD01`, `DD02`, `DD05`, `DD08`), **6/10 dòng Lỗi** (`DD03`, `DD04`, `DD06`, `DD07`, `DD09`, `DD10`).
+- **Lỗi phát hiện (5 nhóm nguyên nhân gốc tại [Bug_Report.md](./Bug_Report.md)):**
+  1. **`BUG-FR15-01` (Critical — `FR-12`, `SEC-02`, `SEC-03`):** Thiếu hoàn toàn xác thực JWT và phân quyền Admin trên cả 3 thao tác `POST`, `PUT`, `DELETE /api/products` (`TC27`–`TC29`, `TC37`–`TC38`, `TC46`–`TC47`).
+  2. **`BUG-FR15-02` (High — `FR-15`):** Thiếu hoàn toàn validation cho `name` (≤ 255 ký tự) và `price` (> 0, kiểu số) (`TC08`–`TC12b`, `TC15`–`TC19b`, `TC36`, `TC41`–`TC42`, `DD03`–`DD04`, `DD06`–`DD07`).
+  3. **`BUG-FR15-03` (High — `FR-15`):** Không kiểm tra tồn tại & ràng buộc khóa ngoại `category_id`, cho phép lưu sản phẩm mồ côi (`TC21`–`TC24b`, `TC40`, `DD09`–`DD10`).
+  4. **`BUG-FR15-04` (High):** Trả sai kiểu dữ liệu trường `price` (`string` thay vì `number`) trên `GET /api/products/:id` đối với mọi sản phẩm có `id` chẵn (`TC34`, `TC39`, `TC45` — *phát hiện nhờ Human Review & tự mở rộng*).
+  5. **`BUG-FR15-05` (Medium):** Crash `500` trả HTML stack trace khi gửi `Content-Type: text/plain` (`TC43`) và trả HTML `SyntaxError` khi gửi Malformed JSON (`TC44`) *(tự mở rộng)*.
 
 ---
 

@@ -18,6 +18,11 @@
 | **BUG-FR09-05** | API 2 (`FR-09`) | Không chặn âm `final_amount` khi giá trị mã giảm cố định (`fixed`) lớn hơn `total_amount` | **High** | `TC39` | **Tự mở rộng** | *(Cập nhật link & ảnh Issue)* |
 | **BUG-FR09-06** | API 2 (`FR-09` C2) | Không kiểm tra định dạng ngày `expired_at` hợp lệ, để lọt mã có ngày sai định dạng chữ cái (`Invalid Date`) | **Medium** | `TC45` | **Tự mở rộng** | *(Cập nhật link & ảnh Issue)* |
 | **BUG-FR09-07** | API 2 (`FR-09`) | Thiếu xử lý `Content-Type: text/plain` (crash `500` trả HTML stack trace) và chấp nhận `total_amount` dạng chuỗi | **Medium** | `TC46`, `TC47` | **Tự mở rộng** | *(Cập nhật link & ảnh Issue)* |
+| **BUG-FR15-01** | API 3 (`FR-12`, `FR-15`, `SEC-02`, `SEC-03`) | Thiếu hoàn toàn xác thực JWT và phân quyền Admin trên toàn bộ cụm CRUD sản phẩm (`POST`, `PUT`, `DELETE /api/products`) | **Critical** | `TC27`–`TC29`, `TC37`–`TC38`, `TC46`–`TC47` | AI + **Tự mở rộng** (`TC37`, `TC38`, `TC46`, `TC47`) | *(Cập nhật link & ảnh Issue)* |
+| **BUG-FR15-02** | API 3 (`FR-15`) | Thiếu hoàn toàn Input Validation cho `name` (≤ 255 ký tự, bắt buộc) và `price` (> 0, kiểu số) trên `POST /api/products` | **High** | `TC08`–`TC12b`, `TC15`–`TC19b`, `TC36`, `TC41`–`TC42`, `DD03`–`DD04`, `DD06`–`DD07` | AI + **Tự mở rộng** + CSV | *(Cập nhật link & ảnh Issue)* |
+| **BUG-FR15-03** | API 3 (`FR-15`) | Không kiểm tra tồn tại và ràng buộc khóa ngoại của `category_id` (tạo sản phẩm mồ côi gắn `category_id = 99999` / `-1` / `null`) | **High** | `TC21`–`TC24b`, `TC40`, `DD09`–`DD10` | AI + **Tự mở rộng** (`TC40`) + CSV | *(Cập nhật link & ảnh Issue)* |
+| **BUG-FR15-04** | API 3 (`FR-15`) | Lỗi trả sai kiểu dữ liệu trường `price` (trả `string` thay vì `number`) trên `GET /api/products/:id` đối với mọi sản phẩm có `id` chẵn | **High** | `TC34`, `TC39`, `TC45` | **Human Review & Tự mở rộng** (`TC39`, `TC45`) | *(Cập nhật link & ảnh Issue)* |
+| **BUG-FR15-05** | API 3 (`FR-15`) | Thiếu xử lý `Content-Type: text/plain` (crash `500` trả HTML stack trace) và Malformed JSON (`400` trả HTML `SyntaxError`) | **Medium** | `TC43`, `TC44` | **Tự mở rộng** | *(Cập nhật link & ảnh Issue)* |
 
 ---
 
@@ -228,3 +233,88 @@
 - **Kết quả mong đợi:** Cả hai trường hợp trả **HTTP `400 Bad Request`** dạng JSON sạch, không crash `500` và không lộ HTML stack trace.
 - **Hướng khắc phục đề xuất:** Bảo vệ destructuring `const { code, total_amount, user_id } = req.body || {}`, kiểm tra `typeof total_amount === 'number' && Number.isFinite(total_amount)`, và dùng global JSON error-handling middleware.
 - **Bằng chứng:** Báo cáo [newman_fr09_full.html](./reports/newman_fr09_full.html) (`TC46`, `TC47`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+
+---
+
+## Phần 3 — Chi tiết Bug của API 3 (`FR-15` & `FR-12`: `POST /api/products`)
+
+### BUG-FR15-01: Thiếu hoàn toàn xác thực JWT và kiểm tra phân quyền Admin trên cụm quản lý sản phẩm (`POST`, `PUT`, `DELETE /api/products`)
+- **Mức độ (Severity):** Critical (Bảo mật — vi phạm nghiêm trọng `FR-12`, `SEC-02`, `SEC-03`)
+- **Endpoint liên quan:** `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`
+- **Test Case phát hiện:** `TC27` (không token), `TC28` (token giả mạo), `TC29` (user thường), `TC37` (user thường tạo SP và xác nhận xuất hiện thật trên `GET /api/products` — tự mở rộng), `TC38` (không token + `"role": "admin"` — tự mở rộng), `TC46` (user thường sửa SP `PUT` — tự mở rộng), `TC47` (user thường xóa SP `DELETE` — tự mở rộng).
+- **Bước tái hiện:**
+  1. Gửi `POST /api/products` **không có** header `Authorization` (hoặc token giả `Bearer invalid.jwt.token`) với body sản phẩm hợp lệ.
+  2. Đăng nhập tài khoản user thường (`role = 'user'`), dùng JWT đó gọi `POST /api/products`, sau đó gọi `GET /api/products` lọc theo tên vừa tạo.
+  3. Dùng JWT user thường gọi tiếp `PUT /api/products/:id` và `DELETE /api/products/:id` lên sản phẩm do Admin tạo (`id: 54`).
+- **Kết quả thực tế:**
+  - `TC27` (`id: 35`), `TC28` (`id: 36`), `TC29` (`id: 37`), `TC37a` (`id: 45`), `TC38` (`id: 46`) đều trả **HTTP `200 OK`** `{"message":"Product created",...}` và `TC37b` xác nhận sản phẩm `UserLeak_...` **đã bị chèn vào danh sách công khai**.
+  - `TC46b` (`PUT /api/products/54`): trả **HTTP `200 OK`** `{"message":"Product updated"}`.
+  - `TC47` (`DELETE /api/products/54`): trả **HTTP `200 OK`** `{"message":"Product deleted"}`.
+- **Kết quả mong đợi (theo SRS `FR-12`, `SEC-02`, `SEC-03`):**
+  - Thiếu token trả **`401 Unauthorized`**; token sai hoặc token của user thường (`role !== 'admin'`) phải bị từ chối **`403 Forbidden`** trên cả `POST`, `PUT` và `DELETE /api/products`.
+- **Hướng khắc phục đề xuất:** Gắn middleware `authenticateToken` và `requireAdmin` (`if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admin access required' })`) cho cả 3 route `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id`.
+- **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC27`–`TC29`, `TC37`–`TC38`, `TC46`–`TC47`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+---
+
+### BUG-FR15-02: Thiếu hoàn toàn Input Validation cho `name` và `price` trên `POST /api/products`
+- **Mức độ (Severity):** High (Nghiệp vụ — vi phạm `FR-15`)
+- **Endpoint liên quan:** `POST /api/products`
+- **Test Case phát hiện:** `TC08`–`TC12b`, `TC15`–`TC19b`, `TC36`, `TC41`–`TC42`, và `DD03`–`DD04`, `DD06`–`DD07`.
+- **Bước tái hiện:** Gửi `POST /api/products` với JWT Admin cùng bất kỳ đầu vào không hợp lệ nào:
+  - `name` dài 256 ký tự (`TC08`, `DD03`), thiếu `name` (`TC09`), `name = ""` / `"   "` / `null` / `12345` (`TC10`–`TC12b`, `DD04`).
+  - `price = 0` (`TC15`, `DD06`), `price = -1` / `-500000` (`TC16`–`TC17`, `DD07`), thiếu `price` (`TC18`), `price = "abc"` / `null` / `"100000"` (`TC19a`, `TC19b`, `TC42`).
+  - Body JSON rỗng `{}` (`TC41`).
+- **Kết quả thực tế:** Tất cả đều trả **HTTP `200 OK`** (`{"message":"Product created","id":...}`) và lưu bản ghi rác vào bảng `products`.
+- **Kết quả mong đợi (theo SRS `FR-15`):** Trả **HTTP `400 Bad Request`** dạng JSON báo lỗi validation; `name` phải là chuỗi khác rỗng dài `1..255` ký tự, `price` phải là số dương (`typeof price === 'number' && price > 0`).
+- **Hướng khắc phục đề xuất:** Validate chặt `typeof name === 'string' && name.trim().length >= 1 && name.trim().length <= 255` và `typeof price === 'number' && Number.isFinite(price) && price > 0` trước khi `INSERT`.
+- **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) & [newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+---
+
+### BUG-FR15-03: Không kiểm tra tồn tại và ràng buộc khóa ngoại của `category_id`
+- **Mức độ (Severity):** High (Toàn vẹn dữ liệu — vi phạm `FR-15`)
+- **Endpoint liên quan:** `POST /api/products`
+- **Test Case phát hiện:** `TC21` (`99999`), `TC22` (`-1`), `TC23` (thiếu), `TC24a` (`"abc"`), `TC24b` (`null`), `TC40` (đối chiếu `GET /api/categories` và lọc trên `GET /api/products` — tự mở rộng), `DD09`–`DD10`.
+- **Bước tái hiện:**
+  1. Gọi `GET /api/categories` xác nhận chỉ có các danh mục `id = 1, 2, 3`.
+  2. Gửi `POST /api/products` với `{"name":"GhostCat_...","price":100000,"category_id":99999}` (hoặc `-1`, `null`, `"abc"`, thiếu trường).
+  3. Gọi `GET /api/products` và lọc theo tên `GhostCat_...`.
+- **Kết quả thực tế:** `POST` trả **HTTP `200 OK`** (`id: 28..32`, `id: 49`, `id: 64..65`) và `TC40c` xác nhận sản phẩm mồ côi `GhostCat_...` đã được lưu với `category_id = 99999`.
+- **Kết quả mong đợi (theo SRS `FR-15`):** Danh mục là bắt buộc và phải chọn từ danh sách có sẵn → trả **HTTP `400 Bad Request`** và không tạo bản ghi mồ côi.
+- **Hướng khắc phục đề xuất:** Bật `PRAGMA foreign_keys = ON` trong SQLite, kiểm tra `Number.isInteger(category_id) && category_id > 0` và truy vấn `SELECT id FROM categories WHERE id = ?` trước khi `INSERT`.
+- **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC21`–`TC24b`, `TC40`) & [newman_fr15_datadriven.html](./reports/newman_fr15_datadriven.html) (`DD09`–`DD10`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+---
+
+### BUG-FR15-04: Trả sai kiểu dữ liệu trường `price` (`string` thay vì `number`) trên `GET /api/products/:id` đối với mọi sản phẩm có `id` chẵn
+- **Mức độ (Severity):** High (Tính nhất quán dữ liệu & Schema API)
+- **Endpoint liên quan:** `GET /api/products/:id` (kiểm chứng sau `POST /api/products`)
+- **Test Case phát hiện:** `TC34` (`id: 42` chẵn), `TC39` (tạo 2 SP liên tiếp `id: 47` lẻ & `id: 48` chẵn — tự mở rộng), `TC45` (`id: 52` chẵn & `id: 53` lẻ — tự mở rộng).
+- **Bước tái hiện:**
+  1. Admin tạo 2 sản phẩm liên tiếp qua `POST /api/products` với `price` kiểu số: SP 1 (`price: 150000` → `id: 47` lẻ) và SP 2 (`price: 250000` → `id: 48` chẵn).
+  2. Gọi `GET /api/products/47` và `GET /api/products/48`.
+- **Kết quả thực tế:**
+  - `GET /api/products/47` (ID lẻ): `{"id":47,"name":"SP Parity 1","price":150000,...}` (`typeof price === "number"`).
+  - `GET /api/products/48` (ID chẵn): `{"id":48,"name":"SP Parity 2","price":"250000",...}` (**`typeof price === "string"`**).
+  - Lặp lại y hệt ở `TC34` (`id: 42` chẵn → `"320000"`) và `TC45` (`id: 52` chẵn → `"0.5"`, `id: 53` lẻ → `999999999999999`).
+- **Kết quả mong đợi:** Trường `price` phải luôn có kiểu **`number`** nhất quán cho mọi sản phẩm bất kể `id` chẵn hay lẻ, tránh lỗi tính toán/cộng chuỗi ở phía client (giỏ hàng, checkout).
+- **Hướng khắc phục đề xuất:** Loại bỏ logic ép kiểu `String(product.price)` theo điều kiện `id % 2 === 0` trong handler `GET /api/products/:id`, luôn trả về `Number(product.price)`.
+- **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC34b`, `TC39c`–`TC39d`, `TC45b`–`TC45d`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
+
+---
+
+### BUG-FR15-05: Thiếu xử lý `Content-Type: text/plain` (crash `500` HTML) và Malformed JSON (`400` HTML stack trace)
+- **Mức độ (Severity):** Medium (Độ tin cậy API & Bảo mật thông tin nội bộ)
+- **Endpoint liên quan:** `POST /api/products` (và middleware Express toàn cục)
+- **Test Case phát hiện:** `TC43`, `TC44` (tự mở rộng — AI bỏ sót).
+- **Bước tái hiện:**
+  1. (`TC43`) Gửi `POST /api/products` với JWT Admin, header `Content-Type: text/plain` và raw JSON body hợp lệ.
+  2. (`TC44`) Gửi `POST /api/products` với JWT Admin, header `Content-Type: application/json` và raw body lỗi cú pháp `{"name":"Broken SP","price":100000,`.
+- **Kết quả thực tế:**
+  - `TC43`: Server crash **HTTP `500 Internal Server Error`**, trả `text/html` lộ stack trace `TypeError: Cannot destructure property 'name' of 'req.body' as it is undefined.`.
+  - `TC44`: Trả **HTTP `400`** nhưng ở dạng **`text/html; charset=utf-8`** lộ stack trace `SyntaxError: Expected double-quoted property name in JSON at position 35`.
+- **Kết quả mong đợi:** Cả hai trường hợp trả **HTTP `400 Bad Request`** dạng `application/json` sạch, không crash `500` và không lộ HTML stack trace.
+- **Hướng khắc phục đề xuất:** Bảo vệ destructuring `const { name, price, description, imageUrl, category_id } = req.body || {}` và bổ sung global JSON error-handling middleware cho Express.
+- **Bằng chứng:** Báo cáo [newman_fr15_full.html](./reports/newman_fr15_full.html) (`TC43`, `TC44`). *(Đính kèm ảnh chụp GitHub Issue sau khi tạo.)*
