@@ -384,3 +384,42 @@ tôi đã chạy xong 2 file báo cáo newman html cho api áp dụng mã giảm
 
 3. Đồng bộ Report.md, README.md, ghi log Lượt 11 vào prompt_log.md và commit bước Execute & Bug Report cho API 2.
 ```
+
+
+## Lượt 12
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 20:36:01 (UTC+07:00)
+
+### Prompt
+
+```text
+xong hết api 2 rồi, giờ chuyển sang api 3 là admin thêm sản phẩm mới fr15 trong đặc tả eshop, bạn phân tích phân vùng với giá trị biên cho tên tối đa 255 ký tự, giá lớn hơn 0, danh mục, mô tả và link ảnh, rồi tạo khoảng 36 test case dạng bảng vào file fr15 product testcases trong thư mục testcases phủ đủ các biên đầu vào, kiểm tra lưu dữ liệu sau khi tạo, cấu trúc json trả về, và bảo mật theo sec 01 đến sec 07 gồm thiếu token, dùng token người dùng thường gọi api admin, xss và sql injection, để trống cột kết quả thực tế chờ tôi kiểm duyệt rồi chạy thật
+```
+
+### Output
+
+```text
+Đã hoàn tất Bước 1 (Phân tích EP/BVA & sinh 36 test case) cho API 3 — FR-15 (& FR-12): Admin thêm sản phẩm mới (POST /api/products), lưu tại testcases/FR15_product_testcases.md và cập nhật Report.md, README.md:
+
+1. Phân tích EP & BVA cho 5 tham số và bảo mật (SEC-01–SEC-07):
+- name: hợp lệ (ASCII/tiếng Việt, biên 1 ký tự, đúng biên 255 ký tự) vs không hợp lệ (256 ký tự, thiếu, rỗng "", khoảng trắng, null/số, XSS, SQLi).
+- price: hợp lệ (biên dương 1, giá chuẩn, giá lớn 999,999,999) vs không hợp lệ (0, -1, -500,000, thiếu, "abc"/null).
+- category_id: hợp lệ (ID tồn tại = 1) vs không hợp lệ (99999 không tồn tại, 0/-1, thiếu, "abc"/null).
+- description & imageUrl: hợp lệ (có nội dung, rỗng, bỏ qua, dài 1000 ký tự, URL https có query) vs không hợp lệ/bảo mật (URL sai định dạng, XSS <img onerror>, javascript:alert(1)).
+- Auth & Role (FR-12, SEC-02, SEC-03): Admin JWT hợp lệ vs thiếu token (401), token sai (401/403), token user thường role='user' (403 Forbidden).
+
+2. Bộ 36 test case (TC01–TC36) để trống cột Kết quả thực tế:
+- Hợp lệ: TC01–TC05 (5 TC)
+- Biên name (1..255): TC06–TC12 (7 TC)
+- Biên price (> 0): TC13–TC19 (7 TC)
+- Danh mục category_id: TC20–TC24 (5 TC)
+- Mô tả & link ảnh: TC25–TC26 (2 TC)
+- Bảo mật SEC-02 & SEC-03 (Auth & Role): TC27–TC29 (3 TC)
+- Bảo mật SEC-04 (XSS) & SEC-05 (SQLi): TC30–TC33 (4 TC)
+- Lưu dữ liệu sau tạo (POST -> GET /api/products/:id): TC34 (1 TC)
+- Schema JSON (200/201 & 400): TC35–TC36 (2 TC)
+
+Đã ghi log Lượt 12 vào prompt_log.md và commit bước sinh test case cho FR-15.
+```

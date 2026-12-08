@@ -97,7 +97,19 @@
 
 ---
 
-## 4. API 3 — Admin thêm sản phẩm mới (`FR-15` — `POST /api/products`)
+## 4. API 3 — Admin thêm sản phẩm mới (`FR-15` & `FR-12` — `POST /api/products`)
+
+### 4.1. Phân tích đặc tả, phân vùng tương đương, giá trị biên & bảo mật
+- Đã hoàn tất phân tích EP/BVA cho 5 tham số (`name` tối đa 255 ký tự, `price > 0`, `category_id` thuộc danh mục có sẵn, `description`, `imageUrl`) và các yêu cầu bảo mật `FR-12`, `SEC-01`–`SEC-07` (thiếu token, token sai, user thường gọi API admin, XSS, SQLi). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
+
+### 4.2. Bộ test case do AI sinh (Bước 1 — Generate)
+- Đã sinh **36 test case** (`TC01`–`TC36`) chia thành 9 nhóm: Hợp lệ (5), Biên `name` (7), Biên `price` (7), Danh mục `category_id` (5), `description` & `imageUrl` (2), Bảo mật `SEC-02`/`SEC-03` (3), Bảo mật XSS/SQLi `SEC-04`/`SEC-05` (4), Lưu dữ liệu sau tạo (1), và JSON Schema Validation (2).
+- Chi tiết bảng test case đầy đủ tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
+
+### 4.3. Kiểm duyệt (Bước 2 — Audit) & Mở rộng (Bước 3 — Extend)
+*(Chưa thực hiện)*
+
+### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
 *(Chưa thực hiện)*
 
 ---
