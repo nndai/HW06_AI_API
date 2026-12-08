@@ -1,0 +1,11 @@
+case_id,name,price,category_id,expected_status,note
+DD01,A,100000,1,200,Biên dưới name = 1 ký tự (hợp lệ)
+DD02,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,100000,1,200,Biên trên name = 255 ký tự (hợp lệ)
+DD03,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,100000,1,400,Biên trên + 1 name = 256 ký tự (> 255 -> 400)
+DD04,,100000,1,400,Biên name rỗng 0 ký tự (400)
+DD05,SP Giá Biên 1,1,1,200,Biên dương nhỏ nhất price = 1 (hợp lệ)
+DD06,SP Giá Biên 0,0,1,400,Biên không hợp lệ price = 0 (400)
+DD07,SP Giá Âm -1,-1,1,400,Biên âm price = -1 (400)
+DD08,SP Giá Lớn,999999999,1,200,"Giá trị lớn hợp lệ price = 999,999,999 (200)"
+DD09,SP DM Không Tồn Tại,100000,99999,400,category_id = 99999 không tồn tại (400)
+DD10,SP DM Âm,100000,-1,400,category_id = -1 không hợp lệ (400)

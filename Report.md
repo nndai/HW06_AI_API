@@ -118,7 +118,11 @@
 - **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-15: 50 TC** (39 TC sau Audit + 11 TC Mở rộng). Chi tiết tại [FR15_product_testcases.md](./testcases/FR15_product_testcases.md).
 
 ### 4.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
-*(Chưa thực hiện)*
+- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-15`:
+  - Collection (10 folders, 66 requests phủ đủ 50 TC chốt + Setup Admin/User thường + Data-Driven CSV): [FR15_CreateProduct.postman_collection.json](./postman/FR15_CreateProduct.postman_collection.json)
+  - Environment local dùng chung (đã bổ sung biến `prodRunId`, `fr15User*`, `tc34ProdId`, `tc39Prod1/2Id`, `tc45Prod1/2Id`, `tc46ProdId`): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+  - Dữ liệu Data-Driven CSV (10 dòng biên): [fr15_product_bva.csv](./postman/fr15_product_bva.csv)
+- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật kết quả + Bug Report.)*
 
 ---
 

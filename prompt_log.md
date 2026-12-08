@@ -511,3 +511,35 @@ sửa giúp tôi 5 chỗ nhỏ trong file fr15 product testcases, giả định 
 
 Đã ghi log Lượt 15 vào prompt_log.md và commit vòng rà soát thứ 2 cho FR-15.
 ```
+
+
+## Lượt 16
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 21:37:32 (UTC+07:00)
+
+### Prompt
+
+```text
+xong 50 test case rồi, tạo giúp tôi file postman collection json cho api thêm sản phẩm mới trong thư mục postman dùng chung file môi trường local đã có, thêm pre request script gắn header mã sinh viên và in console, nhớ lưu token trước các câu kiểm tra để tránh lỗi 401, kèm folder data driven và file csv 10 dòng giá trị biên
+```
+
+### Output
+
+```text
+Đã tạo và kiểm tra cú pháp bộ tài nguyên thực thi Postman/Newman cho API 3 — FR-15 (& FR-12): POST /api/products:
+
+1. Postman Collection (v2.1.0): postman/FR15_CreateProduct.postman_collection.json
+- Gồm 10 folder, 66 request: 00 - Setup (Admin & Normal User), 01..08 phủ đủ 50 test case chốt (TC01–TC47 kèm TC12a/b, TC19a/b, TC24a/b; kiểm tra typeof price === 'number' ở TC34, TC39, TC45; tự lọc trên GET /api/products không dùng ?search= ở TC37 & TC40; tách riêng TC46 PUT và TC47 DELETE), và 09 - Data-Driven (CSV Runner) tự đăng nhập Admin để chạy độc lập.
+- Pre-request Script cấp Collection: tự tạo prodRunId chống trùng, gắn header X-Student-Id từ biến studentId và in ra Console.
+- Lưu token (adminToken, fr15UserToken) trong try/catch TRƯỚC mọi pm.test(...) để tránh lỗi 401 dây chuyền.
+
+2. Cập nhật file môi trường dùng chung: postman/EShop_Local.postman_environment.json
+- Giữ nguyên studentId = 23120226 và toàn bộ biến FR-01/FR-09; bổ sung 9 biến mới cho FR-15 (tổng 33 biến).
+
+3. File CSV Data-Driven (10 dòng biên): postman/fr15_product_bva.csv
+- Phủ 10 dòng DD01–DD10: name 1 / 255 / 256 / 0 ký tự, price 1 / 0 / -1 / 999,999,999, category_id 99999 (không tồn tại) và -1 (âm).
+
+Đã cập nhật Report.md, ghi log Lượt 16 vào prompt_log.md và commit bộ tài nguyên Postman/CSV cho FR-15.
+```
