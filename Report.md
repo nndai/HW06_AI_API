@@ -77,11 +77,23 @@
 - **Mở rộng (Bước 3 — Extend: +11 TC):** `TC37`–`TC47` kèm lý do AI bỏ sót. **Tổng số test case chốt cho FR-09: 47 TC** (để trống cột Kết quả thực tế chờ chạy Postman). Chi tiết tại [FR09_coupon_testcases.md](./testcases/FR09_coupon_testcases.md).
 
 ### 3.4. Thực thi (Bước 4 — Execute) & Lỗi phát hiện (Bước 5 — Bugs)
-- Đã xây dựng bộ tài nguyên thực thi Postman/Newman cho `FR-09`:
-  - Collection (11 folders, 82 requests phủ đủ 47 TC chốt + Setup Admin/User A/B + Data-Driven CSV): [FR09_ApplyCoupon.postman_collection.json](./postman/FR09_ApplyCoupon.postman_collection.json)
-  - Environment local dùng chung (đã bổ sung biến Admin, User A, User B, `couponRunId`...): [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
+- Tài nguyên thực thi:
+  - Collection: [FR09_ApplyCoupon.postman_collection.json](./postman/FR09_ApplyCoupon.postman_collection.json)
+  - Environment dùng chung: [EShop_Local.postman_environment.json](./postman/EShop_Local.postman_environment.json)
   - Dữ liệu Data-Driven CSV (10 dòng biên): [fr09_coupon_bva.csv](./postman/fr09_coupon_bva.csv)
-- *(Chờ thực thi thực tế trên Postman/Newman và cập nhật kết quả + Bug Report.)*
+- Kết quả chạy **Full Suite** ([newman_fr09_full.html](./reports/newman_fr09_full.html)):
+  - Thực thi **47 test case chốt** (`82` requests tổng cộng, `374` assertions, `40` failed assertions).
+  - Kết quả theo test case: **21 Đạt (Passed)** | **26 Lỗi (Failed)**.
+- Kết quả chạy **Data-Driven CSV 10 dòng biên** ([newman_fr09_datadriven.html](./reports/newman_fr09_datadriven.html)):
+  - `10` iterations, `40` assertions, **6/10 dòng Đạt**, **4/10 dòng Lỗi** (`DD01`, `DD03`, `DD04`, `DD06`, `7` failed assertions).
+- **Lỗi phát hiện (7 nhóm nguyên nhân gốc tại [Bug_Report.md](./Bug_Report.md)):**
+  1. **`BUG-FR09-01` (Critical):** Sai nghiêm trọng công thức `percent` (không chia `100`, `SAVE10` cho `discount = -4,500,000` / `final = 5,000,000`, `0%` thành miễn phí `final = 0`).
+  2. **`BUG-FR09-02` (High):** Lỗi biên off-by-one ngưỡng tối thiểu (`<=` thay vì `<`, từ chối `total_amount == min_order_amount` ở `TC08`, `TC11`, `TC13`, `TC44`, `DD01/04/06`).
+  3. **`BUG-FR09-03` (Critical):** Thiếu xác thực JWT (C4 / `SEC-02`) và lỗ hổng IDOR tin `user_id` trong body (`TC27`–`TC29`, `TC31`, `TC40`–`TC43`).
+  4. **`BUG-FR09-04` (High):** Không giới hạn `max_uses_per_user` (C5 — `TC23b`, `TC25`).
+  5. **`BUG-FR09-05` (High):** Không chặn âm `final_amount` (`-300,000`) khi `fixed > total_amount` *(tự mở rộng `TC39`)*.
+  6. **`BUG-FR09-06` (Medium):** Bỏ lọt `expired_at` sai định dạng chữ cái (`Invalid Date` — *tự mở rộng `TC45`*).
+  7. **`BUG-FR09-07` (Medium):** Crash `500` HTML khi thiếu `Content-Type: application/json` (`TC46`) và chấp nhận `total_amount` dạng chuỗi (`TC47`) *(tự mở rộng)*.
 
 ---
 

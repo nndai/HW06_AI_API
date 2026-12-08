@@ -31,9 +31,9 @@
 | API | Endpoint | Số TC AI sinh | Số TC tự thêm (Extend) | Tổng TC thực thi | Passed | Failed | Số Bug phát hiện |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **API 1 — FR-01** | `POST /api/register` | 36 | 10 | 46 | 10 | 36 | 5 |
-| **API 2 — FR-09** | `POST /api/apply-coupon` | 36 | 11 | 0 | 0 | 0 | 0 |
+| **API 2 — FR-09** | `POST /api/apply-coupon` | 36 | 11 | 47 | 21 | 26 | 7 |
 | **API 3 — FR-15** | `POST /api/products` | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng cộng (3 API)** | | **72** | **21** | **46** | **10** | **36** | **5** |
+| **Tổng cộng (3 API)** | | **72** | **21** | **93** | **31** | **62** | **12** |
 
 *(Bảng này sẽ được cập nhật đầy đủ sau khi hoàn tất kiểm duyệt, mở rộng và thực thi Newman cho cả 3 API.)*
 

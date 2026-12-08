@@ -350,3 +350,37 @@ xong bảng test case api 2 rồi, giờ bạn tạo giúp tôi file postman col
 
 Đã cập nhật Report.md, ghi log Lượt 10 vào prompt_log.md và commit bộ tài nguyên Postman/CSV cho FR-09.
 ```
+
+
+## Lượt 11
+
+Tool: Antigravity
+
+Thời gian: 08/12/2026 20:35:09 (UTC+07:00)
+
+### Prompt
+
+```text
+tôi đã chạy xong 2 file báo cáo newman html cho api áp dụng mã giảm giá trong thư mục reports, bạn đọc kết quả rồi điền đầy đủ cột kết quả thực tế đạt hay lỗi vào file fr09 coupon testcases, thêm bảng tóm tắt 10 dòng chạy csv data driven, và gom các lỗi thực tế theo nguyên nhân gốc để viết tiếp phần api 2 vào file bug report giúp tôi
+```
+
+### Output
+
+```text
+Đã trích xuất toàn bộ kết quả thực thi từ 2 báo cáo Newman HTML (reports/newman_fr09_full.html và reports/newman_fr09_datadriven.html) và hoàn thiện phần API 2 (FR-09):
+
+1. Cập nhật testcases/FR09_coupon_testcases.md:
+- Điền đầy đủ cột Kết quả thực tế cho cả 47 test case chốt (TC01–TC47): 21 Đạt (PASS) và 26 Lỗi (FAIL) (82 requests, 374 assertions, 40 failed assertions).
+- Thêm Mục 6 — Bảng tóm tắt 10 dòng CSV Data-Driven (DD01–DD10): 6/10 dòng Đạt, 4/10 dòng Lỗi (DD01, DD03, DD04, DD06; 40 assertions, 7 failed).
+
+2. Hoàn thiện Phần 2 trong Bug_Report.md (gom thành 7 nhóm nguyên nhân gốc cho API 2):
+- BUG-FR09-01 (Critical): Sai công thức tính giảm giá theo phần trăm (không chia 100, SAVE10 10% -> discount -4,500,000 / final 5,000,000; ZERO0 0% -> final 0).
+- BUG-FR09-02 (High): Lỗi biên off-by-one ngưỡng tối thiểu (<= thay vì <) từ chối đơn có total_amount == min_order_amount (TC08, TC11, TC13, TC44, DD01/04/06).
+- BUG-FR09-03 (Critical): Thiếu xác thực JWT (C4 / SEC-02) và lỗ hổng IDOR tin user_id trong body (TC27–TC29, TC31, TC40–TC43).
+- BUG-FR09-04 (High): Không giới hạn số lần dùng max_uses_per_user (C5 — TC23b, TC25).
+- BUG-FR09-05 (High): Không chặn âm final_amount (-300,000) khi mã fixed > total_amount (tự mở rộng TC39).
+- BUG-FR09-06 (Medium): Bỏ lọt mã có expired_at sai định dạng chữ cái "not-a-date" (bẫy Invalid Date — tự mở rộng TC45).
+- BUG-FR09-07 (Medium): Crash 500 HTML khi thiếu Content-Type: application/json (TC46) và chấp nhận total_amount dạng chuỗi "500000" (TC47).
+
+3. Đồng bộ Report.md, README.md, ghi log Lượt 11 vào prompt_log.md và commit bước Execute & Bug Report cho API 2.
+```
