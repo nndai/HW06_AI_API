@@ -1,0 +1,9 @@
+id,group,name,method,path,body_json,auth,expected_status,audit,content_type,save_token_as,expect_json,checks
+TC01,Setup,Đăng nhập Admin lấy token,POST,/api/login,"{""email"":""admin@eshop.com"",""password"":""Admin123!""}",none,200,VALID,,adminToken,yes,has:token
+TC02,Valid,Đăng ký hợp lệ đủ 3 trường,POST,/api/register,"{""name"":""Nguyen Van A"",""email"":""a_{{runId}}@example.com"",""password"":""Password123!""}",none,200,VALID,,,yes,eq:message=User registered successfully;type:id=number;no_password
+TC03,Invalid,Thiếu trường name,POST,/api/register,"{""email"":""b_{{runId}}@example.com"",""password"":""Password123!""}",none,400,VALID,,,yes,msg~.+
+TC04,Boundary,Mật khẩu 7 ký tự (min-1),POST,/api/register,"{""name"":""Pwd 7"",""email"":""c_{{runId}}@example.com"",""password"":""Abc123!""}",none,400,VALID,,,yes,
+TC05,Security,Trùng email seed test@eshop.com (FR-01 → 409),POST,/api/register,"{""name"":""Dup"",""email"":""test@eshop.com"",""password"":""Password123!""}",none,409,VALID,,,yes,
+TC06,Security,Gọi POST /api/products không token (SEC-02 → 401),POST,/api/products,"{""name"":""NoAuth"",""price"":100000,""category_id"":1}",none,401,VALID,,,yes,
+TC07,Extend,Sai Content-Type text/plain (không được 500),POST,/api/register,"{""name"":""Plain"",""email"":""p_{{runId}}@example.com"",""password"":""Password123!""}",none,400,EXTEND,text/plain,,no,
+TC08,Valid,Admin tạo sản phẩm hợp lệ,POST,/api/products,"{""name"":""Skill Demo {{runId}}"",""price"":250000,""category_id"":1}",admin,200,VALID,,,yes,has:id;eq:message=Product created
