@@ -664,3 +664,28 @@ xem các ảnh chụp về cicd, xem báo cáo, hoàn thiện phần cicd này t
 - 5 hash commit, 5 URL workflow run và 4 đường dẫn ảnh đều tồn tại/nhất quán; tên các step trong ảnh khớp api-tests.yml.
 Đã hoàn thiện Report.md Mục 6: nhúng thêm ảnh run_passing_steps.png và run_failing_newman_log.png, ghi số liệu từng run. Chưa commit.
 ```
+
+
+## Lượt 21
+
+Tool: Antigravity
+
+Thời gian: 09/12/2026 09:48:59 (UTC+07:00)
+
+### Prompt
+
+```text
+xem lại phần agent skill trong yều cầu, tạo skill cho tôi, không commit, chỉnh sửa những gì đã có về agent skill
+```
+
+### Output
+
+```text
+Rà soát agent_skill/ đối chiếu mục 7 của đề HW06 và sửa:
+- SKILL.md: viết lại, thống nhất quy trình 7 bước (0-6) giữa SKILL/mã giả/báo cáo (trước đó SKILL ghi 6 bước, sơ đồ 7 bước); mô tả rõ ai làm bước nào, bổ sung guardrail và giới hạn đã biết.
+- generator_pseudocode.md: đồng bộ bước, sửa lỗi gõ "assets", thêm cổng audit/khoá kỳ vọng và 2 guardrail mới.
+- scripts/build_collection_from_csv.js: thêm cổng audit (chỉ nhận VALID/EXTEND), --lock khoá expected_status, cột content_type/save_token_as/expect_json/checks, lưu token trước assertion, chống id trùng. Example CSV sửa kỳ vọng sai (XSS 400 -> bỏ; thêm login lưu token, 409, 401, text/plain).
+- Đã chạy thật: sinh collection từ 8 case, kiểm tra từ chối case INCOMPLETE và từ chối đổi kỳ vọng sau khoá, chạy Newman trên SUT local: 37 assertion, 5 fail khớp BUG-FR01-02/03/05, BUG-FR15-01.
+- Phát hiện: generator_diagram.png/svg không phải sơ đồ tự vẽ (đề cấm AI vẽ) -> thêm DIAGRAM_SELF_DRAWN.md với danh sách thành phần, KHÔNG tự vẽ thay; AI_Disclosure.md sửa tên skill sai (perf-testing-workflow -> api-test-suite-generator).
+Chưa commit.
+```

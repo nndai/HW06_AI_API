@@ -201,13 +201,37 @@
 ---
 
 ## 7. Thiết kế Trình sinh Test API bằng AI (Agent Skill — Bloom G9.5)
-*(Xem chi tiết tại thư mục `agent_skill/`)*
+
+**Mục tiêu:** biến quy trình thủ công "đọc spec → nghĩ test → chạy → ghi bug" thành **một skill tái sử dụng được** cho bất kỳ endpoint nào, có phân định rõ **AI làm gì** và **con người quyết định gì**.
+
+Sơ đồ quy trình do sinh viên tự thiết kế và vẽ bằng Mermaid: [`agent_skill/diagram.md`](./agent_skill/diagram.md).
+
+**Video demo Agent Skill (YouTube, chế độ Unlisted):** https://youtu.be/vqRuOjWYV10 — quay cảnh áp dụng skill `api-test-suite-generator` trên một nhóm endpoint hoàn chỉnh: từ đặc tả → bảng phân vùng/giá trị biên → bộ test case → dựng Postman Collection (có cổng audit + khoá kỳ vọng) → chạy Newman → gom lỗi theo nguyên nhân gốc (đề §7 khuyến khích kèm video minh họa).
+
+**Bộ file của skill:**
+
+| File | Nội dung |
+| :--- | :--- |
+| [`agent_skill/SKILL.md`](./agent_skill/SKILL.md) | Định nghĩa skill: khi nào dùng, input/output, quy trình 7 bước (Bước 0–6) kèm prompt mẫu, guardrail, Definition of Done |
+| [`agent_skill/pseudocode.md`](./agent_skill/pseudocode.md) | Mã giả `GenerateAPITestSuite` + hàm phụ + bảng sai lầm AI hay mắc → guardrail |
+| [`agent_skill/scripts/build_collection_from_csv.js`](./agent_skill/scripts/build_collection_from_csv.js) | Script chạy thật: CSV đã audit → Postman Collection v2.1; **cổng audit** (chỉ nhận `VALID`/`EXTEND`), **khoá kỳ vọng** `--lock`, lưu token trước assertion, `checks` (`no_password`, `eq`, `type`, `msg~`) |
+| [`agent_skill/scripts/example_cases.csv`](./agent_skill/scripts/example_cases.csv) | 8 case mẫu; chạy qua Newman trên SUT local: 37 assertion, 5 fail khớp bug đã ghi |
+| [`agent_skill/diagram.md`](./agent_skill/diagram.md) | Sơ đồ Mermaid do sinh viên tự thiết kế và vẽ |
+
+**Ba làn trách nhiệm (điểm cốt lõi của thiết kế):**
+1. **Công cụ tất định** — phân vùng tương đương / giá trị biên, sinh collection, chạy Newman: kết quả phải lặp lại được, không phụ thuộc "trí nhớ" của AI.
+2. **AI** — chỉ *soạn nháp* 36 case/API theo quota phân vùng; không được tự duyệt, không được sửa kỳ vọng.
+3. **Con người** — audit `VALID/INVALID/INCOMPLETE`, **khoá HTTP code trước khi chạy**, mở rộng +10–11 case vào 4 lỗ hổng AI hay bỏ sót, và quyết định bug/mức độ.
+
+**Kết quả áp dụng cho 3 API:** 108 case AI sinh → audit 111 case (tách `a/b`) → mở rộng +32 → **143 case thực thi** → **17 bug nguyên nhân gốc** thành 17 GitHub Issue. Ví dụ điển hình: AI bỏ sót chuỗi `register → login → /users/me` (lộ mật khẩu plaintext), bỏ sót `text/plain` gây `500`, bỏ sót phân quyền Admin, và tin công thức `percent` trong đề mà không kiểm chứng số học — cả 4 lỗ hổng này đều được xử lý ở bước Audit/Extend và trở thành bug có bằng chứng.
 
 ---
 
 ## 8. Phụ lục: Báo cáo Kiểm toán AI & Phê bình AI
-- Tuyên bố & Nhật ký AI: xem `AI_Audit_Report.md` và `prompt_log.md`.
-- Bài phê bình AI (200–300 từ): xem `AI_Critique.md`.
+- Tuyên bố & Nhật ký AI: xem [AI_Audit_Report.md](./AI_Audit_Report.md) và [prompt_log.md](./prompt_log.md).
+- Bài phê bình AI (200–300 từ): xem [AI_Critique.md](./AI_Critique.md).
+- Biểu mẫu Khai báo Sử dụng AI: xem [AI_Disclosure.md](./AI_Disclosure.md).
+- Bảng Kiểm Quyền Riêng Tư & Sử dụng AI Có Trách nhiệm: xem [AI_Privacy_Checklist.md](./AI_Privacy_Checklist.md).
 
 ---
 
@@ -235,3 +259,44 @@
 | 17 | BUG-FR15-05 | [#17](https://github.com/nndai/HW06_AI_API/issues/17) |
 
 ![Danh sách 17 GitHub Issues](./screenshots/github_issues.png)
+
+
+## 10. Phần còn sót & hạng mục cần review trước khi nộp
+
+Bảng này ghi lại những gì **đã rà soát phát hiện nhưng chưa đưa vào bộ 143 test case đã thực thi**, để không bỏ sót và để thầy giáo thấy rõ giới hạn của bài nộp này.
+
+### 10.1. Tóm tắt
+
+| # | Hạng mục | Mức độ | Trạng thái |
+| :---: | :--- | :---: | :--- |
+| 1 | SQL injection công khai tại `GET /api/products?search=` | **Critical** | Chưa có test case, chưa có GitHub Issue |
+| 2 | Cơ chế ghi lượt dùng (C5) của FR-09 chưa được kiểm chứng | High | Đã nêu trong AI Audit Report, chưa có test case |
+| 3 | `FR-01/TC44` là **fail nhầm** (kỳ vọng sai theo FR-01) | Trung bình | Đang được dùng làm bằng chứng cho `BUG-FR01-02` |
+| 4 | Cổng CI chưa chặn tài khoản `role != admin` | High | Đã nêu trong AI Audit Report, chưa có test case |
+
+### 10.2. Chi tiết và khuyến nghị
+
+**1. SQL injection công khai tại `GET /api/products?search=`** — `server.js` nối chuỗi trực tiếp: `WHERE name LIKE '%${searchQuery}%'`.
+
+- Bằng chứng tái hiện trên SUT local ngày 09/12/2026:
+  - `?search=' OR '1'='1'--` → **80 dòng = toàn bộ bảng sản phẩm** (đang có 80 sản phẩm).
+  - `?search=' UNION SELECT id,name,email,length(password),role,login_attempts FROM users--` → **408 dòng** → đọc được bảng `users`.
+  - `?search=%27` → **HTTP 500 + HTML `Database Error`** → lộ thông báo lỗi SQLite.
+- Khuyến nghị: bổ sung `TC48`–`TC52` (boolean, `UNION`, error-HTML, `GET /api/products/:id` với id không tồn tại → mong đợi `404`, trùng tên sản phẩm) rồi tạo GitHub Issue #18 kèm ảnh chụp màn hình.
+
+**2. Cơ chế ghi lượt dùng (C5) của FR-09 chưa được kiểm chứng** — collection `FR09_ApplyCoupon` không có request `POST /api/coupon-usage`, nên `usage_count` luôn bằng `0`.
+
+- `TC23b` / `TC25` chứng minh được *đã vượt lượt* nhưng **không** chứng minh được cơ chế đếm lượt của SUT.
+- Đã nêu ở [AI_Audit_Report.md](./AI_Audit_Report.md) §3 (Artifact #8, #10).
+- Khuyến nghị: thêm 1 request ghi `coupon_usage` vào setup của `TC23`–`TC26`, `TC42`–`TC43`, rồi chạy lại.
+
+**3. `FR-01/TC44` là fail nhầm** — mật khẩu chứa khoảng trắng (`"Abcd 123!"`) **thoả** điều kiện mật khẩu mạnh theo FR-01 (tối thiểu 8 ký tự, có hoa, thường, số, và `!` thuộc tập `@$!%*?&`), nên kỳ vọng đúng là `200`; SUT trả `200` là **đúng**.
+
+- Khuyến nghị: sửa kỳ vọng `TC44` thành `200` **rồi chạy lại** để số liệu §1 khớp; nếu giữ nguyên thì gỡ `TC44` khỏi danh sách bằng chứng của `BUG-FR01-02`.
+
+**4. Cổng CI chưa chặn tài khoản thường** — `CI_API_Gate` chỉ kiểm tra status của các endpoint công khai, nên pipeline có thể *xanh* trong khi `POST /api/products` vẫn cho phép tài khoản `role='user'` tạo sản phẩm.
+
+- Đã nêu ở [AI_Audit_Report.md](./AI_Audit_Report.md) §3 (Artifact #15).
+- Khuyến nghị: bổ sung 1 request dùng token `role='user'` kỳ vọng `403` vào `CI_API_Gate.postman_collection.json`.
+
+> **Cách đọc mục này:** mục 1–2 là phát hiện **sau** lần chạy Newman đã lưu nên **chưa** có trong 143 test case / 17 GitHub Issue và **không** có bằng chứng Newman cho các mục này — số liệu tổng kết ở §1 giữ nguyên theo đúng bộ đã thực thi. Mục 3–4 là hạng mục cần sửa hoặc chốt trước khi nộp bản cuối.
